@@ -226,13 +226,22 @@ body.workspace #quizPanel.hidden,body.workspace #boardCard.hidden{display:none!i
  body.workspace.quiz-on #boardCard{height:100%;}
 }
 
+/* ===== v13: 大きな持駒と省スペース棋譜情報 ===== */
+body.workspace .v13-caption{flex-direction:column;align-items:stretch;justify-content:center;gap:2px;overflow:hidden;}
+.v13-caption-line{display:flex;align-items:center;min-width:0;gap:7px;height:14px;flex:none;}
+.v13-opening{font-size:11px;line-height:13px;height:13px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);}
+body.workspace .v13-player{width:100%;height:14px;min-height:14px;flex:none;padding:0 2px;line-height:14px;font-size:11px;font-weight:600;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;}
+body.workspace .komadai{height:var(--fit-hand-height,32px);min-height:var(--fit-hand-height,32px);gap:3px;align-items:center;flex-wrap:nowrap;padding:1px 5px;overflow:hidden;}
+body.workspace .hand-koma{font-size:var(--tray-hand-font,var(--fit-hand-font,20px));line-height:1.12;font-weight:800;flex:none;padding:0 1px;white-space:nowrap;}
+body.workspace .hand-koma sup{font-size:.65em;line-height:0;vertical-align:super;}
+body.workspace .komadai .lab{font-size:var(--fit-hand-label,11px);line-height:1.1;flex:none;}
 </style>
 </head>
 <body>
 <header class="app-head v12-head">
   <button id="menuBtn" class="ghost" aria-label="メニュー" aria-haspopup="dialog" onclick="openMenuV12()"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <span class="v12-version">2026/12/02作成・v12</span>
+  <span class="v12-version">2026/12/02作成・v13</span>
 </header>
 <dialog id="menuDialog" class="v12-dialog" aria-label="メニュー">
   <div class="dialog-head"><strong>メニュー</strong><button onclick="closeDialogV12('menuDialog')" aria-label="閉じる">×</button></div>
@@ -287,7 +296,10 @@ PI
 
   <section class="card hidden" id="boardCard">
     <div class="board-tools v12-toolbar">
-      <div class="v12-caption"><span id="modeLabel">クイズ準備</span><span id="workTitle"></span></div>
+      <div class="v12-caption v13-caption">
+        <div class="v13-caption-line"><span id="modeLabel">クイズ準備</span><span id="workTitle"></span></div>
+        <div id="openingLabel" class="v13-opening" aria-label="戦型"></div>
+      </div>
       <button id="resumeToggle" class="ghost hidden" onclick="resumePause(pausedOnScreenV12)">再開</button>
       <button id="scoreToggle" class="ghost hidden" onclick="openScoreV12()" aria-expanded="false">成績を開く</button>
       <button class="flip-btn" id="flipBtn" onclick="toggleBoardFlip()" aria-label="盤面を反転">反転</button>
@@ -295,6 +307,7 @@ PI
     <div class="board-layout v12-play-layout">
       <div class="board-stage" id="boardStage">
         <div class="board-wrap">
+          <div class="v13-player" id="playerTop"></div>
           <div class="komadai gote" id="handGote"></div>
           <div class="coords" id="fileCoords"></div>
           <div class="board-frame">
@@ -302,6 +315,7 @@ PI
             <div class="rank-coords" id="rankCoords"></div>
           </div>
           <div class="komadai" id="handSente"></div>
+          <div class="v13-player" id="playerBottom"></div>
         </div>
       </div>
       <div class="play-controls">
@@ -357,7 +371,7 @@ PI
 </dialog>
 <dialog id="infoDialog" class="v12-dialog" aria-label="棋譜情報">
   <div class="dialog-head"><strong>棋譜情報</strong><button onclick="closeDialogV12('infoDialog')">閉じる</button></div>
-  <div class="dialog-body"><div class="meta-bar" id="metaBar"></div><div class="status-box" id="positionStatus"></div></div>
+  <div class="dialog-body"><div class="meta-bar" id="metaBar"></div><div class="small" id="v13FullMetadata" style="margin-bottom:8px;white-space:pre-line;overflow-wrap:anywhere"></div><div class="status-box" id="positionStatus"></div></div>
 </dialog>
 
 <main id="view-lib" class="hidden">
@@ -434,7 +448,7 @@ PI
 
 <script>
 "use strict";
-const APP_VERSION="1.2.0";
+const APP_VERSION="1.3.0";
 const DB_KEY="shogiKifuQuizTrainerGpt.v1";
 const FW={"０":0,"１":1,"２":2,"３":3,"４":4,"５":5,"６":6,"７":7,"８":8,"９":9,"0":0,"1":1,"2":2,"3":3,"4":4,"5":5,"6":6,"7":7,"8":8,"9":9};
 const KAN={"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9};
@@ -458,7 +472,7 @@ function uid(){return (crypto&&crypto.randomUUID)?crypto.randomUUID():("id"+Date
 function simpleHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(16);}
 function fmtDate(d){return (d||"").slice(0,10).replace(/-/g,"/");}
 function fmtMs(ms){const s=Math.max(0,Math.floor((ms||0)/1000));return Math.floor(s/60)+"分"+String(s%60).padStart(2,"0")+"秒";}
-function switchTab(tab){if(Q.active&&tab!=="study"){toast("一時停止または終了してから移動してください");return;}closeDialogV12("menuDialog");closeScoreV12();closeDialogV12("infoDialog");currentTabV12=tab;["study","lib","review","help"].forEach(x=>{$("view-"+x).classList.toggle("hidden",x!==tab);$("tab-"+x).classList.toggle("on",x===tab&&(x!=="study"||studyModeV12==="quiz"));});$("tab-browse").classList.toggle("on",tab==="study"&&studyModeV12==="browse");if(tab==="lib")renderLibrary();if(tab==="review")renderReviewDashboard();updateWorkspaceV12();}
+function switchTab(tab){if(tab==="study"&&hasBoardV12()){refreshBoardMetadataV13();renderBoardMetadataV13();}if(Q.active&&tab!=="study"){toast("一時停止または終了してから移動してください");return;}closeDialogV12("menuDialog");closeScoreV12();closeDialogV12("infoDialog");currentTabV12=tab;["study","lib","review","help"].forEach(x=>{$("view-"+x).classList.toggle("hidden",x!==tab);$("tab-"+x).classList.toggle("on",x===tab&&(x!=="study"||studyModeV12==="quiz"));});$("tab-browse").classList.toggle("on",tab==="study"&&studyModeV12==="browse");if(tab==="lib")renderLibrary();if(tab==="review")renderReviewDashboard();updateWorkspaceV12();}
 function showLoadPanel(){if(Q.active)return;switchTab("study");$("loadCard").classList.remove("hidden");updateWorkspaceV12();}
 function loadDb(){try{const db=JSON.parse(localStorage.getItem(DB_KEY)||"{}");if(!db.games)db.games=[];if(!db.pauses)db.pauses=[];if(!db.problemSets)db.problemSets=[];return db;}catch(e){return {games:[],pauses:[],problemSets:[]};}}
 function saveDb(db){localStorage.setItem(DB_KEY,JSON.stringify(db));}
@@ -580,13 +594,13 @@ function updateFlipButtonText(){
 }
 function handHtml(pos,side){
   const h=pos.hands[side]||{};
-  let html="<span class='lab'>"+(side==="b"?"▲先手持駒":"△後手持駒")+"</span>";
+  let html="";
   let any=false;
   for(const piece of HAND_ORDER){
     const n=h[piece]||0;
     if(n>0){any=true;html+="<span class='hand-koma'>"+piece+(n>1?"<sup>"+n+"</sup>":"")+"</span>";}
   }
-  if(!any)html+="<span class='lab'>なし</span>";
+  if(!any)html+="<span class='lab'>持駒なし</span>";
   return html;
 }
 function renderHands(pos){
@@ -594,6 +608,9 @@ function renderHands(pos){
   const bottomSide=G.flipped?"w":"b";
   $("handGote").innerHTML=handHtml(pos,topSide);
   $("handSente").innerHTML=handHtml(pos,bottomSide);
+  $("handGote").setAttribute("aria-label",topSide==="b"?"先手の持駒":"後手の持駒");
+  $("handSente").setAttribute("aria-label",bottomSide==="b"?"先手の持駒":"後手の持駒");
+  renderBoardMetadataV13();
 }
 function toggleBoardFlip(){
   G.flipped=!G.flipped;
@@ -799,7 +816,7 @@ function togglePreset(id,val){const inp=$(id);const list=splitTags(inp.value);co
 function syncPreset(id){const list=splitTags($(id).value);document.querySelectorAll("#ps-"+id+" .chip").forEach(c=>c.classList.toggle("on",list.includes(c.textContent)));}
 function openSaveDialog(){if(!Q.lastSession){toast("保存する成績がありません");return;}if($("saveDlg"))$("saveDlg").remove();const db=loadDb();const existing=G.libId?db.games.find(g=>g.id===G.libId):db.games.find(g=>g.hash===simpleHash(G.kifText));const tags=existing?.tags||{senkei:G.meta["戦型"]||"",kakoiB:"",kakoiW:"",memo:""};const title=existing?.title||G.title;$("scoreCard").insertAdjacentHTML("beforeend","<div class='card' id='saveDlg' style='margin-top:10px;border-color:var(--gold)'><h2>ライブラリに保存</h2><div class='field'><label>棋譜名</label><input type='text' id='svTitle' value='"+escAttr(title)+"'></div>"+chipField("svSenkei","戦型",tags.senkei,SENKEI)+chipField("svKakoiB","▲先手の囲い",tags.kakoiB,KAKOI)+chipField("svKakoiW","△後手の囲い",tags.kakoiW,KAKOI)+"<div class='field'><label>メモ</label><textarea id='svMemo' rows='3'>"+esc(tags.memo||"")+"</textarea></div><button class='primary' style='width:100%' onclick='confirmSaveSession()'>保存する</button></div>");["svSenkei","svKakoiB","svKakoiW"].forEach(syncPreset);showSaveFormV12();}
 function makeGameRecord(id){return {id:id||uid(),hash:simpleHash(G.kifText),title:G.title,meta:G.meta,kifText:G.kifText,sourceFormat:G.sourceFormat||"kif",tags:{senkei:G.meta["戦型"]||"",kakoiB:"",kakoiW:"",memo:""},sessions:[],createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),version:APP_VERSION};}
-function confirmSaveSession(){const db=loadDb();let game=G.libId?db.games.find(g=>g.id===G.libId):db.games.find(g=>g.hash===simpleHash(G.kifText));if(!game){game=makeGameRecord();db.games.unshift(game);G.libId=game.id;}game.title=($("svTitle").value||game.title).trim();game.tags={senkei:$("svSenkei").value.trim(),kakoiB:$("svKakoiB").value.trim(),kakoiW:$("svKakoiW").value.trim(),memo:$("svMemo").value.trim()};game.meta=G.meta;game.kifText=G.kifText;game.sourceFormat=G.sourceFormat||"kif";game.hash=simpleHash(G.kifText);{const i=game.sessions.findIndex(x=>x.id===Q.lastSession.id);if(i<0)game.sessions.push(Q.lastSession);else game.sessions[i]=Q.lastSession;}game.updatedAt=new Date().toISOString();saveDb(db);$("saveDlg").remove();$("scoreCard").classList.remove("save-form-active");toast("ライブラリに保存しました（"+game.sessions.length+"回目）");}
+function confirmSaveSession(){const db=loadDb();let game=G.libId?db.games.find(g=>g.id===G.libId):db.games.find(g=>g.hash===simpleHash(G.kifText));if(!game){game=makeGameRecord();db.games.unshift(game);G.libId=game.id;}game.title=($("svTitle").value||game.title).trim();game.tags={senkei:$("svSenkei").value.trim(),kakoiB:$("svKakoiB").value.trim(),kakoiW:$("svKakoiW").value.trim(),memo:$("svMemo").value.trim()};game.meta=G.meta;game.kifText=G.kifText;game.sourceFormat=G.sourceFormat||"kif";game.hash=simpleHash(G.kifText);{const i=game.sessions.findIndex(x=>x.id===Q.lastSession.id);if(i<0)game.sessions.push(Q.lastSession);else game.sessions[i]=Q.lastSession;}game.updatedAt=new Date().toISOString();saveDb(db);refreshBoardMetadataV13();renderBoardMetadataV13();$("saveDlg").remove();$("scoreCard").classList.remove("save-form-active");toast("ライブラリに保存しました（"+game.sessions.length+"回目）");}
 function saveCurrentGameOnly(){if(!G.moves.length){toast("棋譜を読み込んでください");return;}const db=loadDb();let game=G.libId?db.games.find(g=>g.id===G.libId):db.games.find(g=>g.hash===simpleHash(G.kifText));if(game){G.libId=game.id;toast("すでにライブラリにあります");return;}game=makeGameRecord();db.games.unshift(game);G.libId=game.id;saveDb(db);toast("棋譜をライブラリに保存しました");}
 function sideLabel(side){return {b:"▲先手",w:"△後手",both:"両方"}[side]||side||"-";}
 function answeredRange(session){
@@ -1138,6 +1155,7 @@ function reviewProblemFromKifuRow(row,db,cache){
     sideToMove:move.color,
     positionSfen:reviewPositionToSfen(before,move.color,ply),
     questionTitle:(game.title||row.sourceTitle||"棋譜")+" "+ply+"手目 復習",
+    source:{blackPlayer:game.meta?.["先手"]||game.meta?.["下手"]||"",whitePlayer:game.meta?.["後手"]||game.meta?.["上手"]||"",opening:game.tags?.senkei||game.meta?.["戦型"]||""},
     playedMove:{text:actual,usi:"",scoreAfter:null},
     bestMove:{text:actual,usi:"",scoreAfter:null},
     candidateMoves:[],
@@ -1168,6 +1186,7 @@ function reviewProblemFromProblemSetRow(row,db){
     sideToMove:pr.sideToMove,
     positionSfen:pr.positionSfen,
     questionTitle:(ps.title||row.sourceTitle||"局面問題集")+" "+(row.location||pr.questionTitle||""),
+    source:{...(norm.source||{}),...(pr.raw?.source||{})},
     playedMove:pr.playedMove,
     bestMove:pr.bestMove,
     candidateMoves:pr.candidateMoves||[],
@@ -1269,7 +1288,65 @@ function updateWorkspaceV12(){
  if(workspace){if($("view-study").scrollTop)$("view-study").scrollTop=0;scheduleFitV12();}
 }
 function scheduleFitV12(){if(fitFrameV12)return;fitFrameV12=requestAnimationFrame(()=>{fitFrameV12=0;fitBoardV12();});}
-function fitBoardV12(){const stage=$("boardStage");if(!document.body.classList.contains("workspace")||!stage.clientHeight)return;const width=Math.floor(Math.min(stage.clientWidth-27,stage.clientHeight-64,650));const size=Math.max(60,width);const wrap=stage.querySelector(".board-wrap");wrap.style.setProperty("--fit-board",size+"px");wrap.style.setProperty("--fit-font",Math.max(9,Math.min(38,Math.floor(size/13.3)))+"px");wrap.style.setProperty("--fit-hand-font",Math.max(7,Math.min(15,Math.floor(size/25)))+"px");wrap.style.setProperty("--fit-hand-label",Math.max(7,Math.min(12,Math.floor(size/29)))+"px");wrap.style.setProperty("--fit-hand-count",Math.max(6,Math.min(10,Math.floor(size/34)))+"px");}
+// Resolve display metadata without changing the stored library or re-parsing it on each move.
+let metadataOwnerV13=null, metadataGameV13=null;
+function refreshBoardMetadataV13(){
+  metadataOwnerV13=G;metadataGameV13=null;
+  if(G.mode!=="kifu"||!G.kifText)return;
+  const games=loadDb().games||[];
+  metadataGameV13=(G.libId&&games.find(g=>g.id===G.libId))||games.find(g=>g.hash===simpleHash(G.kifText))||null;
+}
+function boardMetaTextV13(...values){
+  for(const v of values){
+    const t=Array.isArray(v)?v.filter(x=>typeof x==="string").join("・"):typeof v==="string"?v.trim():"";
+    if(t)return t;
+  }
+  return "";
+}
+function renderBoardMetadataV13(){
+  if(metadataOwnerV13!==G)refreshBoardMetadataV13();
+  const m=G.meta||{}, saved=metadataGameV13?.meta||{}, raw=G.mode==="problem"?(G.problems[G.cur]?.raw||{}):{}, src=G.mode==="problem"?(G.problemSet?.source||{}):{}, prSrc=raw.source||{}, prMeta=raw.meta||{};
+  const nameOnSide=(source,side)=>{
+    const code=source.color||source.side||source.playerSide;
+    return code&&sideToCode(code)===side?source.playerName:"";
+  };
+  const names={
+    b:boardMetaTextV13(prSrc.blackPlayer,prSrc.sente,prSrc["先手"],raw.blackPlayer,prMeta["先手"],src.blackPlayer,src.sente,m["先手"],m["下手"],saved["先手"],saved["下手"],nameOnSide(prSrc,"b"),nameOnSide(src,"b")),
+    w:boardMetaTextV13(prSrc.whitePlayer,prSrc.gote,prSrc["後手"],raw.whitePlayer,prMeta["後手"],src.whitePlayer,src.gote,m["後手"],m["上手"],saved["後手"],saved["上手"],nameOnSide(prSrc,"w"),nameOnSide(src,"w"))
+  };
+  const opening=boardMetaTextV13(metadataGameV13?.tags?.senkei,raw.opening,raw.senkei,prSrc.opening,prSrc.senkei,prSrc["戦型"],prMeta["戦型"],src.opening,src.senkei,src["戦型"],m["戦型"],saved["戦型"]);
+  for(const [id,side] of [["playerTop",G.flipped?"b":"w"],["playerBottom",G.flipped?"w":"b"]]){
+    const text=(side==="b"?"▲先手：":"△後手：")+(names[side]||"未記載");
+    $(id).textContent=text;$(id).title=text;
+  }
+  $("openingLabel").textContent="戦型："+(opening||"未記載");
+  $("openingLabel").title=$("openingLabel").textContent;
+  $("v13FullMetadata").textContent=["▲先手："+(names.b||"未記載"),"△後手："+(names.w||"未記載"),$("openingLabel").textContent].join("\n");
+}
+function fitBoardV12(){
+  const stage=$("boardStage");if(!document.body.classList.contains("workspace")||!stage.clientHeight)return;
+  const wrap=stage.querySelector(".board-wrap");
+  // Name rows, coordinates and both trays have fixed heights. Allocate them before fitting the square board.
+  const availableW=Math.max(1,stage.clientWidth-27), availableH=stage.clientHeight;
+  const tentative=Math.max(1,Math.min(availableW,availableH-104,650));
+  const trayHeight=Math.max(26,Math.min(40,Math.floor(tentative/18)+14));
+  wrap.style.setProperty("--fit-hand-height",trayHeight+"px");
+  const reservedHeight=2*trayHeight+2*14+12+2;
+  const size=Math.max(1,Math.floor(Math.min(availableW,availableH-reservedHeight,650)));
+  wrap.style.setProperty("--fit-board",size+"px");
+  wrap.style.setProperty("--fit-font",Math.max(9,Math.min(38,Math.floor(size/13.3)))+"px");
+  const handFont=Math.max(9,Math.min(30,trayHeight-5,Math.floor(size/13.5)));
+  wrap.style.setProperty("--fit-hand-font",handFont+"px");
+  wrap.style.setProperty("--fit-hand-label",Math.max(8,Math.min(12,Math.floor(size/22)))+"px");
+  // Shrink only crowded trays if many piece types/counts are present. The board and buttons never move.
+  for(const id of ["handGote","handSente"]){
+    const tray=$(id);let font=handFont;
+    tray.style.removeProperty("--tray-hand-font");
+    while(tray.scrollWidth>tray.clientWidth+1&&font>8){
+      font--;tray.style.setProperty("--tray-hand-font",font+"px");
+    }
+  }
+}
 function clearDetailsV12(){closeDialogV12("detailDialog");$("quizDetailsContent").replaceChildren();}
 function compactRecordV12(){
  const panel=$("quizPanel"), host=$("quizDetailsContent");
