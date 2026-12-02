@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>将棋棋譜クイズトレーナー</title>
 <style>
@@ -131,27 +131,128 @@ body.quiz-on .quick-quiz{display:none!important;}
 .review-mark.match{color:var(--ok);}.review-mark.partial{color:var(--gold);}.review-mark.miss{color:var(--danger);}
 .review-tags{font-size:.74rem;color:var(--accent2);margin-top:4px;}
 @media(max-width:760px){.review-summary{grid-template-columns:repeat(2,1fr);}.review-actions{grid-template-columns:1fr!important;}}
+
+/* ===== v12: 操作中は画面固定、詳細は独立したダイアログ ===== */
+html{height:100%;overflow:hidden;overscroll-behavior:none;}
+body,body.quiz-on{width:100%;max-width:960px;height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;margin:0 auto;padding:max(4px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));background:#f5f3ee;overscroll-behavior:none;}
+button{touch-action:manipulation;user-select:none;-webkit-user-select:none;}
+body .v12-head,body.quiz-on .v12-head{display:flex!important;flex:none;height:42px;align-items:center;justify-content:space-between;gap:6px;padding:0 0 4px;margin:0 0 3px;border-bottom:1px solid #d9d3c7;}
+#menuBtn{height:36px;min-height:36px;width:46px;display:flex;align-items:center;justify-content:center;padding:0;background:#fff;}
+body.workspace #toast{position:static;flex:1;min-width:0;max-width:none;max-height:30px;overflow:hidden;transform:none;background:transparent;color:var(--accent2);font-size:10px;font-weight:600;line-height:1.3;text-align:center;padding:0;border-radius:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;}
+.v12-version{font-size:11px;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums;}
+main{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+body.workspace #view-study{display:flex;flex-direction:column;overflow:hidden;gap:4px;}
+body.workspace #loadCard,body.workspace #quizSetup{display:none!important;}
+body:not(.workspace) #view-study #boardCard,body:not(.workspace) #view-study #quizPanel,body:not(.workspace) #view-study #quizSetup{display:none!important;}
+.v12-load-head{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+.v12-load-head h2{margin-bottom:0;}.v12-load-head button{min-height:36px;font-size:12px;}
+#loadModeLabel{margin:5px 0;}
+body.workspace #boardCard{flex:1;min-height:0;margin:0;padding:3px 4px 0;border:0;background:transparent;box-shadow:none;display:flex;flex-direction:column;gap:2px;}
+body.workspace .v12-toolbar,body.quiz-on .v12-toolbar{display:flex!important;align-items:center;justify-content:flex-end;width:100%;max-width:none;height:34px;flex:none;gap:5px;margin:0;}
+.v12-caption{display:flex;flex:1;min-width:0;align-items:center;gap:7px;font-size:12px;line-height:1.1;}
+#modeLabel{flex:none;font-weight:800;color:var(--accent2);white-space:nowrap;}
+#workTitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);}
+.v12-toolbar button{min-height:30px;height:30px;padding:0 8px;font-size:12px;white-space:nowrap;background:#fff;}
+#scoreToggle{border-color:var(--accent);color:var(--accent2);}
+body.workspace .v12-play-layout{display:flex;flex:1;min-height:0;flex-direction:column;align-items:stretch;gap:4px;}
+.board-stage{flex:1;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0 13px 0 2px;}
+body.workspace .board-wrap{--fit-board:260px;flex:none;width:var(--fit-board);max-width:none;gap:0;}
+body.workspace .board-frame,body.workspace .board,body.workspace .coords,body.workspace .komadai{width:100%;max-width:none!important;}
+body.workspace .board-frame{flex:none;}
+body.workspace .board{margin:0;width:100%;aspect-ratio:1;border:2px solid #111;}
+body.workspace .coords{height:12px;flex:none;line-height:12px;font-size:10px;}
+body.workspace .rank-coords{font-size:10px;right:-12px;}
+body.workspace .komadai{height:25px;min-height:25px;flex:none;flex-wrap:nowrap;gap:3px;overflow:hidden;padding:1px 4px;font-size:11px;border-radius:4px;}
+body.workspace .komadai .lab{font-size:var(--fit-hand-label,10px);white-space:nowrap;}
+body.workspace .hand-koma{font-size:var(--fit-hand-font,12px);white-space:nowrap;padding:0 1px;}
+body.workspace .hand-koma sup{font-size:var(--fit-hand-count,9px);}
+body.workspace .koma{font-size:var(--fit-font,20px);}
+.play-controls{flex:none;display:flex;flex-direction:column;gap:4px;}
+.v12-position-line{height:26px;flex:none;display:flex;align-items:center;gap:8px;justify-content:space-between;}
+body.workspace .last-move{display:block;font-size:14px;min-height:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:left;}
+body.workspace .ply-info{display:block;font-size:12px;white-space:nowrap;margin:0;flex:none;}
+body.workspace .ply-info .num{font-size:18px;}
+body.workspace .nav-row{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) 34px!important;gap:6px;margin:0;}
+body.workspace .nav-row button{height:58px;min-height:58px;padding:0;line-height:1;}
+body.workspace .nav-row .edge-nav{font-size:13px;border-color:#b9b3a7;background:#f9f8f5;border-radius:6px;color:#514a40;}
+body.workspace .nav-row .step-nav{font-size:26px;background:white;border:1.5px solid #27231d;border-radius:8px;}
+body.workspace .nav-row .step-nav:active{background:#e6e2d9;}
+body.workspace #quickQuiz{display:flex;flex-direction:column;gap:5px;margin:9px 0 0;padding-top:7px;border-top:1px solid #d9d3c7;}
+body.workspace #quickQuiz .side-pick{display:grid!important;grid-template-columns:repeat(3,1fr);gap:5px;margin:0;}
+body.workspace #quickQuiz .side-pick button{min-height:33px;height:33px;font-size:13px;padding:3px;}
+#quickStart{min-height:39px;height:39px;padding:3px;font-size:14px;width:100%;}
+body.workspace #problemSetup{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:9px 0 0;padding-top:7px;border-top:1px solid #d9d3c7;}
+body.workspace #problemSetup button{min-height:40px;font-size:13px;padding:4px;}
+body.browse-on #quickQuiz,body.browse-on #quizSetup,body.browse-on #problemSetup,body.browse-on #quizPanel,body.browse-on #scoreToggle,body.browse-on #resumeToggle,body.problem-workspace #quickQuiz{display:none!important;}
+body.quiz-on .play-controls{display:none!important;}
+body.quiz-on #quizPanel{flex:none;display:flex;flex-direction:column;justify-content:center;min-height:134px;margin:0;padding:5px 6px 4px;background:#fff;border:1px solid #cfc9bc;border-radius:8px;}
+body.quiz-on.problem-workspace #quizPanel{min-height:166px;}
+body.quiz-on #quizPanel .turn,body.quiz-on #quizPanel .quiz-info{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+body.quiz-on #quizPanel .turn{font-size:14px;line-height:1.3;}
+body.quiz-on #quizPanel .small{font-size:11px;line-height:1.3;}
+body.quiz-on #quizPanel .flip-inline{display:none!important;}
+body.quiz-on #quizPanel .answer-move{font-size:18px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+body.quiz-on .answer-btn{height:42px;min-height:42px;margin:4px 0 0;}
+body.quiz-on .quiz-mini-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:5px;}
+body.quiz-on .quiz-mini-row button,body.quiz-on .v12-record-actions button{min-height:32px;height:32px;padding:2px 3px;font-size:12px;}
+body.quiz-on .record-buttons{margin:4px 0;gap:5px;grid-template-columns:1fr 1fr 1fr 1.12fr!important;}
+body.quiz-on .record-buttons button{height:43px;min-height:43px;font-size:17px;}
+.v12-record-actions{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:5px;margin:3px 0 0;}
+.v12-eval-preview{font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.v12-dialog{position:fixed;inset:0;margin:auto;width:min(calc(100% - 20px),440px);max-width:none;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:0;border:1px solid #bfb9ac;border-radius:12px;background:#fff;color:var(--ink);box-shadow:0 8px 30px #0003;overflow:hidden;}
+.v12-dialog[open]{display:flex;flex-direction:column;}
+.v12-dialog::backdrop{background:rgba(0,0,0,.32);}
+.wide-dialog{width:min(calc(100% - 20px),760px);}
+.dialog-head{display:flex;flex:none;align-items:center;justify-content:space-between;padding:8px 10px;gap:10px;border-bottom:1px solid #ddd;}
+.dialog-head button{min-height:34px;height:34px;padding:3px 9px;font-size:13px;}
+.dialog-body{min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px;}
+.menu-links{display:flex;flex-direction:column;gap:7px;}
+.menu-links button{width:100%;text-align:left;padding:10px 12px;min-height:43px;}
+.menu-links button.on{background:var(--accent);color:#fff;border-color:var(--accent2);}
+.menu-links hr{border:0;border-top:1px solid #ddd;margin:4px 0;}
+#scoreCard{margin:0;border:0;padding:0;box-shadow:none;background:#fff;overflow-wrap:anywhere;}
+#scoreCard table{table-layout:fixed;overflow-wrap:anywhere;}
+#scoreCard.save-form-active>:not(#saveDlg){display:none;}
+#quizDetailsContent input,#quizDetailsContent textarea,#scoreCard input,#scoreCard textarea{font-size:16px;}
+#quizDetailsContent .chip{min-height:36px;font-size:13px;}
+#quizDetailsContent .note{overflow-wrap:anywhere;}
+body.workspace #quizPanel.hidden,body.workspace #boardCard.hidden{display:none!important;}
+@media(max-height:580px) and (orientation:portrait){body.workspace .nav-row button{height:48px;min-height:48px;}body.workspace #quickQuiz{margin-top:7px;padding-top:5px;}body.workspace #quickQuiz .side-pick button{height:29px;min-height:29px;}#quickStart{height:34px;min-height:34px;}body .v12-head,body.quiz-on .v12-head{height:36px;}#menuBtn{height:32px;min-height:32px;}}
+@media(orientation:landscape) and (max-height:720px){
+ body.workspace:not(.quiz-on) .v12-play-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(220px,.8fr);gap:14px;align-items:stretch;}
+ body.workspace:not(.quiz-on) .play-controls{justify-content:center;padding:0 6px;}
+ body.workspace.quiz-on #view-study{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(200px,.8fr);gap:10px;}
+ body.workspace.quiz-on #quizPanel{align-self:center;}
+ body.workspace.quiz-on #boardCard{height:100%;}
+}
+
 </style>
 </head>
 <body>
-<header class="app-head">
-  <div>
-    <h1>将棋棋譜クイズトレーナー</h1>
-    <div class="small">棋譜を隠して次の一手を考える学習用</div>
-  </div>
-  <div class="ver">single HTML<br>GPT版1.1</div>
+<header class="app-head v12-head">
+  <button id="menuBtn" class="ghost" aria-label="メニュー" aria-haspopup="dialog" onclick="openMenuV12()"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <span class="v12-version">2026/12/02作成・v12</span>
 </header>
-
-<nav class="tabs">
-  <button id="tab-study" class="on" onclick="switchTab('study')">学習</button>
-  <button id="tab-lib" onclick="switchTab('lib')">ライブラリ</button>
-  <button id="tab-review" onclick="switchTab('review')">復習・成績</button>
-  <button id="tab-help" onclick="switchTab('help')">使い方</button>
-</nav>
+<dialog id="menuDialog" class="v12-dialog" aria-label="メニュー">
+  <div class="dialog-head"><strong>メニュー</strong><button onclick="closeDialogV12('menuDialog')" aria-label="閉じる">×</button></div>
+  <div class="dialog-body menu-links">
+    <button id="tab-study" class="on" onclick="chooseModeV12('quiz')">棋譜並べクイズ（学習）</button>
+    <button id="tab-browse" onclick="chooseModeV12('browse')">棋譜閲覧（速読）</button>
+    <button id="tab-lib" onclick="switchTab('lib')">ライブラリ</button>
+    <button id="tab-review" onclick="switchTab('review')">復習・成績</button>
+    <button id="tab-help" onclick="switchTab('help')">使い方</button>
+    <hr>
+    <button id="menuLoad" onclick="showLoadPanel()">別の棋譜・問題集を読み込む</button>
+    <div id="bottomSaveCard" class="hidden"><button class="blue" onclick="saveCurrentGameOnly();closeDialogV12('menuDialog')">この棋譜をライブラリに保存</button></div>
+    <button id="menuInfo" class="hidden" onclick="closeDialogV12('menuDialog');openDialogV12('infoDialog')">棋譜情報</button>
+  </div>
+</dialog>
 
 <main id="view-study">
   <section class="card" id="loadCard">
-    <h2>①棋譜・局面問題集を読み込む</h2>
+    <div class="v12-load-head"><h2>棋譜・局面問題集を読み込む</h2><button id="backToBoard" class="ghost hidden" onclick="returnToBoardV12()">盤面に戻る</button></div>
+    <p class="small" id="loadModeLabel">棋譜並べクイズモード</p>
     <div class="note">まずはKIF形式の棋譜を読み込みます。平手の本譜を対象にしています。変化手順は読み飛ばします。</div>
     <div class="field"><label>KIFファイル</label><input type="file" id="fileInput"></div>
     <div class="field"><label>またはKIFテキストを貼り付け</label><textarea id="kifText" rows="6" placeholder="ここにKIF形式の棋譜を貼り付け"></textarea></div>
@@ -185,12 +286,14 @@ PI
   </section>
 
   <section class="card hidden" id="boardCard">
-    <div class="meta-bar" id="metaBar"></div>
-    <div class="board-layout">
-      <div>
-        <div class="board-tools">
-          <button class="flip-btn" id="flipBtn" onclick="toggleBoardFlip()" aria-label="盤面を反転">反転</button>
-        </div>
+    <div class="board-tools v12-toolbar">
+      <div class="v12-caption"><span id="modeLabel">クイズ準備</span><span id="workTitle"></span></div>
+      <button id="resumeToggle" class="ghost hidden" onclick="resumePause(pausedOnScreenV12)">再開</button>
+      <button id="scoreToggle" class="ghost hidden" onclick="openScoreV12()" aria-expanded="false">成績を開く</button>
+      <button class="flip-btn" id="flipBtn" onclick="toggleBoardFlip()" aria-label="盤面を反転">反転</button>
+    </div>
+    <div class="board-layout v12-play-layout">
+      <div class="board-stage" id="boardStage">
         <div class="board-wrap">
           <div class="komadai gote" id="handGote"></div>
           <div class="coords" id="fileCoords"></div>
@@ -200,25 +303,30 @@ PI
           </div>
           <div class="komadai" id="handSente"></div>
         </div>
-        <div class="last-move" id="lastMoveDisp">開始局面</div>
-        <div class="ply-info">手数 <span class="num" id="plyNum">0</span>/<span id="plyTotal">0</span></div>
-        <div class="nav-row" id="navRow">
-          <button onclick="goPly(0)" aria-label="開始局面へ">|◀</button>
-          <button onclick="step(-1)" aria-label="1手戻る">◀</button>
-          <button onclick="step(1)" aria-label="1手進む">▶</button>
-          <button onclick="goPly(LAST)" aria-label="最終手へ">▶|</button>
+      </div>
+      <div class="play-controls">
+        <div class="v12-position-line">
+          <div class="last-move" id="lastMoveDisp">開始局面</div>
+          <div class="ply-info"><span class="num" id="plyNum">0</span>/<span id="plyTotal">0</span></div>
         </div>
-        <div class="quick-quiz">
+        <div class="nav-row" id="navRow">
+          <button class="edge-nav" onclick="goPly(0)" aria-label="開始局面へ">|◀</button>
+          <button class="step-nav" onclick="step(-1)" aria-label="1手戻る">◀</button>
+          <button class="step-nav" onclick="step(1)" aria-label="1手進む">▶</button>
+          <button class="edge-nav" onclick="goPly(LAST)" aria-label="最終手へ">▶|</button>
+        </div>
+        <div class="quick-quiz" id="quickQuiz">
           <div class="side-pick quick-side-pick">
             <button data-side="b" onclick="pickSide('b')">▲先手</button>
             <button data-side="w" onclick="pickSide('w')">△後手</button>
             <button data-side="both" onclick="pickSide('both')">両方</button>
           </div>
-          <button class="gold" style="width:100%" onclick="startQuiz()">ここから開始</button>
+          <button class="gold" id="quickStart" onclick="startQuiz()">ここから開始</button>
         </div>
-      </div>
-      <div class="side-panel">
-        <div class="status-box" id="positionStatus">棋譜を読み込むと情報が表示されます。</div>
+        <div class="hidden" id="problemSetup">
+          <button class="gold" onclick="startProblemQuiz(0)">問題1から開始</button>
+          <button class="primary" onclick="startProblemQuiz(G.cur||0)">ここから開始</button>
+        </div>
       </div>
     </div>
   </section>
@@ -237,22 +345,20 @@ PI
     <button class="gold" style="width:100%" onclick="startQuiz()">ここから次の一手予想を開始</button>
   </section>
 
-  <section class="card hidden" id="problemSetup">
-    <h2>②局面問題集を開始する</h2>
-    <div class="note">各問題は独立した局面です。現在表示中の問題から開始できます。</div>
-    <div class="row2">
-      <button class="gold" onclick="startProblemQuiz(0)">問題1から開始</button>
-      <button class="primary" onclick="startProblemQuiz(G.cur||0)">この問題から開始</button>
-    </div>
-  </section>
-
   <section class="quiz-panel hidden" id="quizPanel"></section>
-  <section class="card hidden" id="scoreCard"></section>
-  <section class="card hidden" id="bottomSaveCard">
-    <button class="blue" style="width:100%" onclick="saveCurrentGameOnly()">この棋譜をライブラリに保存</button>
-    <button class="ghost" style="width:100%;margin-top:7px" onclick="showLoadPanel()">別の棋譜を読み込む</button>
-  </section>
 </main>
+<dialog id="scoreDialog" class="v12-dialog wide-dialog" aria-label="成績">
+  <div class="dialog-head"><strong>成績</strong><button onclick="closeScoreV12()" aria-label="成績を閉じる">× 閉じる</button></div>
+  <div class="dialog-body" id="scoreBody"><section class="card hidden" id="scoreCard"></section></div>
+</dialog>
+<dialog id="detailDialog" class="v12-dialog wide-dialog" aria-label="タグ・メモ・詳細">
+  <div class="dialog-head"><strong>タグ・メモ・詳細</strong><button onclick="closeDetailsV12()">完了</button></div>
+  <div class="dialog-body" id="quizDetailsContent"></div>
+</dialog>
+<dialog id="infoDialog" class="v12-dialog" aria-label="棋譜情報">
+  <div class="dialog-head"><strong>棋譜情報</strong><button onclick="closeDialogV12('infoDialog')">閉じる</button></div>
+  <div class="dialog-body"><div class="meta-bar" id="metaBar"></div><div class="status-box" id="positionStatus"></div></div>
+</dialog>
 
 <main id="view-lib" class="hidden">
   <section class="card">
@@ -314,6 +420,8 @@ PI
 <main id="view-help" class="hidden">
   <section class="card">
     <h2>使い方</h2>
+    <div class="note">左上の三本線メニューから「棋譜並べクイズ（学習）」または「棋譜閲覧（速読）」を選択します。閲覧モードにはクイズ開始・採点ボタンは表示されません。盤面の移動は大きな◀・▶、端の細いボタンは最初・最後への移動です。</div>
+    <p class="small">クイズのキャンセルは開始前の局面に戻ります。途中まで回答した場合は破棄の確認が表示されます。一時停止は従来どおり保存・再開できます。終了後の成績は「成績を開く」で確認し、必要なら保存してください。棋譜保存・新規読み込みは三本線メニューから行えます。</p>
     <p class="small">1.KIF棋譜を読み込む場合は、戦型が見えるところまで手を進め、予想対象を選んでから開始します。局面問題集JSONを読み込む場合は、各問題の局面が直接表示され、AI最善手と実戦手を答えとして確認できます。</p>
     <h3>記録の意味</h3>
     <div class="note">このアプリの数値は「プロ着手一致率」です。不一致でも別の有力手の場合があります。気になる局面はタグやメモで残してください。</div>
@@ -322,11 +430,11 @@ PI
   </section>
 </main>
 
-<div class="toast" id="toast"></div>
+
 
 <script>
 "use strict";
-const APP_VERSION="1.1.0";
+const APP_VERSION="1.2.0";
 const DB_KEY="shogiKifuQuizTrainerGpt.v1";
 const FW={"０":0,"１":1,"２":2,"３":3,"４":4,"５":5,"６":6,"７":7,"８":8,"９":9,"0":0,"1":1,"2":2,"3":3,"4":4,"5":5,"6":6,"7":7,"8":8,"9":9};
 const KAN={"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9};
@@ -350,8 +458,8 @@ function uid(){return (crypto&&crypto.randomUUID)?crypto.randomUUID():("id"+Date
 function simpleHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(16);}
 function fmtDate(d){return (d||"").slice(0,10).replace(/-/g,"/");}
 function fmtMs(ms){const s=Math.max(0,Math.floor((ms||0)/1000));return Math.floor(s/60)+"分"+String(s%60).padStart(2,"0")+"秒";}
-function switchTab(tab){["study","lib","review","help"].forEach(x=>{$("view-"+x).classList.toggle("hidden",x!==tab);$("tab-"+x).classList.toggle("on",x===tab);});if(tab==="lib")renderLibrary();if(tab==="review")renderReviewDashboard();}
-function showLoadPanel(){$("loadCard")?.classList.remove("hidden");requestAnimationFrame(()=>$("loadCard").scrollIntoView({behavior:"smooth",block:"start"}));}
+function switchTab(tab){if(Q.active&&tab!=="study"){toast("一時停止または終了してから移動してください");return;}closeDialogV12("menuDialog");closeScoreV12();closeDialogV12("infoDialog");currentTabV12=tab;["study","lib","review","help"].forEach(x=>{$("view-"+x).classList.toggle("hidden",x!==tab);$("tab-"+x).classList.toggle("on",x===tab&&(x!=="study"||studyModeV12==="quiz"));});$("tab-browse").classList.toggle("on",tab==="study"&&studyModeV12==="browse");if(tab==="lib")renderLibrary();if(tab==="review")renderReviewDashboard();updateWorkspaceV12();}
+function showLoadPanel(){if(Q.active)return;switchTab("study");$("loadCard").classList.remove("hidden");updateWorkspaceV12();}
 function loadDb(){try{const db=JSON.parse(localStorage.getItem(DB_KEY)||"{}");if(!db.games)db.games=[];if(!db.pauses)db.pauses=[];if(!db.problemSets)db.problemSets=[];return db;}catch(e){return {games:[],pauses:[],problemSets:[]};}}
 function saveDb(db){localStorage.setItem(DB_KEY,JSON.stringify(db));}
 function stripClock(text){let s=text.trim();s=s.replace(/\s+\(\s*\d+:\d+(?::\d+)?\s*\/\s*\d+:\d+(?::\d+)?\s*\)\s*$/," ").trim();s=s.replace(/\s+\(\s*\d+:\d+(?::\d+)?\s*\)\s*$/," ").trim();return s;}
@@ -380,7 +488,7 @@ function parseCsaBoardRows(rows,hands){const board=Array.from({length:10},()=>Ar
 function addCsaHand(hands,side,code,n=1){const info=CSA_PIECES[code];if(!info)return;hands[side][info[0]]=(hands[side][info[0]]||0)+n;}
 function makeMoveFromCsa(line,pos,ply){const m=String(line||"").trim().match(/^([+-])(\d)(\d)(\d)(\d)([A-Z]{2})/);if(!m)throw new Error("CSA指し手を読めません："+line);const color=m[1]==="+"?"b":"w";const ff=Number(m[2]),fr=Number(m[3]),tf=Number(m[4]),tr=Number(m[5]),code=m[6];const info=CSA_PIECES[code];if(!info)throw new Error("未対応のCSA駒："+code);const to={file:tf,rank:tr};if(ff===0&&fr===0){return {to,from:null,drop:true,promotes:false,unpromote:false,same:false,base:info[0],wasPromoted:false,qualifier:"",rawText:line,color,ply};}const from={file:ff,rank:fr};const src=pos.board[fr]?.[ff];if(!src)throw new Error(ply+"手目の移動元に駒がありません："+line);return {to,from,drop:false,promotes:info[1]&&!src.promoted,unpromote:false,same:false,base:src.base,wasPromoted:!!src.promoted,qualifier:"",rawText:line,color,ply};}
 function parseCsaRecord(text){const lines=String(text||"").replace(/^\uFEFF/,"").replace(/\r/g,"").split("\n").map(l=>l.replace(/\s+$/,""));const meta={"表題":"CSA棋譜","形式":"CSA"};const rows={};const hands={b:{},w:{}};let hasBoard=false,explicitInitial=false,startSide="b";const moveLines=[];for(const raw of lines){const line=raw.trimEnd();if(!line||line.startsWith("'"))continue;if(line.startsWith("N+")){meta["先手"]=line.slice(2).trim();continue;}if(line.startsWith("N-")){meta["後手"]=line.slice(2).trim();continue;}if(line.startsWith("$EVENT:")){meta["棋戦"]=line.slice(7).trim();continue;}if(line.startsWith("$START_TIME:")){meta["開始日時"]=line.slice(12).trim();continue;}if(line==="PI"){explicitInitial=true;hasBoard=false;continue;}if(/^P[1-9]/.test(line)){rows[Number(line[1])]=line.slice(2);hasBoard=true;continue;}if(/^P[+-]/.test(line)){const side=line[1]==="+"?"b":"w";const rest=line.slice(2);const ms=rest.match(/00[A-Z]{2}/g)||[];for(const x of ms)addCsaHand(hands,side,x.slice(2),1);continue;}if(line==="+"){startSide="b";continue;}if(line==="-"){startSide="w";continue;}if(/^[+-]\d{4}[A-Z]{2}/.test(line)){moveLines.push(line);continue;}if(line.startsWith("%"))break;}let startPosition;if(hasBoard)startPosition=parseCsaBoardRows(rows,hands);else startPosition=initialPosition();if(explicitInitial&&!hasBoard){startPosition=initialPosition();startPosition.hands=hands;}startPosition.turn=startSide;if(!moveLines.length)throw new Error("CSAの指し手が見つかりません");const moves=[];let pos=clone(startPosition);for(const ln of moveLines){const mv=makeMoveFromCsa(ln,pos,moves.length+1);moves.push(mv);pos=applyMove(pos,mv);}return {meta,moves,startPosition,startSide};}
-function loadConvertedRecord(record,text,sourceFormat,opts={}){let positions;try{positions=buildPositionsFrom(record.startPosition,record.moves);}catch(e){toast("盤面の再現に失敗しました："+e.message);return false;}G={mode:"kifu",sourceFormat,meta:record.meta,moves:record.moves,positions,cur:opts.cur||0,kifText:text,libId:opts.libId||null,side:opts.side||G.side||"b",title:gameTitle(record.meta),reviewPlys:opts.reviewPlys||null,reviewLabel:opts.reviewLabel||"",flipped:opts.flipped!==undefined?opts.flipped:G.flipped||false,problemSet:null,problemSetText:"",problemSetId:null,problems:[]};LAST=G.moves.length;Q.active=false;document.body.classList.remove("quiz-on");$("boardCard").classList.remove("hidden");$("quizSetup").classList.remove("hidden");$("problemSetup")?.classList.add("hidden");$("quizPanel").classList.add("hidden");$("scoreCard").classList.add("hidden");$("bottomSaveCard")?.classList.remove("hidden");$("loadCard")?.classList.add("hidden");document.querySelectorAll(".quick-side-pick").forEach(el=>el.style.display="grid");renderMeta();renderBoard();renderControls();pickSide(G.side);requestAnimationFrame(()=>$("boardCard").scrollIntoView({behavior:"auto",block:"start"}));toast((sourceFormat==="usi"?"USI":"CSA")+"を読み込みました（"+LAST+"手）");return true;}
+function loadConvertedRecord(record,text,sourceFormat,opts={}){let positions;try{positions=buildPositionsFrom(record.startPosition,record.moves);}catch(e){toast("盤面の再現に失敗しました："+e.message);return false;}G={mode:"kifu",sourceFormat,meta:record.meta,moves:record.moves,positions,cur:opts.cur||0,kifText:text,libId:opts.libId||null,side:opts.side||G.side||"b",title:gameTitle(record.meta),reviewPlys:opts.reviewPlys||null,reviewLabel:opts.reviewLabel||"",flipped:opts.flipped!==undefined?opts.flipped:G.flipped||false,problemSet:null,problemSetText:"",problemSetId:null,problems:[]};LAST=G.moves.length;Q.active=false;document.body.classList.remove("quiz-on");$("boardCard").classList.remove("hidden");$("quizSetup").classList.remove("hidden");$("problemSetup")?.classList.add("hidden");$("quizPanel").classList.add("hidden");$("scoreCard").classList.add("hidden");$("bottomSaveCard")?.classList.remove("hidden");$("loadCard")?.classList.add("hidden");document.querySelectorAll(".quick-side-pick").forEach(el=>el.style.display="grid");renderMeta();renderBoard();renderControls();pickSide(G.side);afterLoadV12();toast((sourceFormat==="usi"?"USI":"CSA")+"を読み込みました（"+LAST+"手）");return true;}
 function loadUsiText(text,opts={}){let rec;try{rec=parseUsiRecord(text);}catch(e){toast("USIの読み込みに失敗しました："+e.message);return false;}return loadConvertedRecord(rec,text,"usi",opts);}
 function loadCsaText(text,opts={}){let rec;try{rec=parseCsaRecord(text);}catch(e){toast("CSAの読み込みに失敗しました："+e.message);return false;}return loadConvertedRecord(rec,text,"csa",opts);}
 function loadUsiFromText(){const text=$("otherFormatText").value.trim();if(!text){toast("USI指し手列を貼り付けてください");return;}loadUsiText(text);}
@@ -390,7 +498,7 @@ function insertUsiSample(){const sample="position startpos moves 7g7f 3c3d 2g2f 
 
 function moveJP(m){const mark=m.color==="b"?"▲":"△";const name=m.wasPromoted?PROM_NAME[m.base]||m.base:m.base;let s=mark+(m.same?"同":FWO[m.to.file]+KANO[m.to.rank])+name+(m.qualifier||"");if(m.promotes)s+="成";if(m.unpromote)s+="不成";if(m.drop)s+="打";return s;}
 function gameTitle(meta){return meta["表題"]||meta["棋戦"]||((meta["先手"]||meta["下手"]||"先手")+" 対 "+(meta["後手"]||meta["上手"]||"後手"));}
-function loadKif(text,opts={}){let parsed;try{parsed=parseKif(text);}catch(e){toast("棋譜の解析に失敗しました");return false;}if(!parsed.moves.length){toast("指し手が見つかりませんでした");return false;}let positions;try{positions=buildPositions(parsed.moves);}catch(e){toast("盤面の再現に失敗しました："+e.message);return false;}G={mode:"kifu",sourceFormat:"kif",meta:parsed.meta,moves:parsed.moves,positions,cur:opts.cur||0,kifText:text,libId:opts.libId||null,side:opts.side||G.side||"b",title:gameTitle(parsed.meta),reviewPlys:opts.reviewPlys||null,reviewLabel:opts.reviewLabel||"",flipped:opts.flipped!==undefined?opts.flipped:G.flipped||false,problemSet:null,problemSetText:"",problemSetId:null,problems:[]};LAST=G.moves.length;Q.active=false;document.body.classList.remove("quiz-on");$("boardCard").classList.remove("hidden");$("quizSetup").classList.remove("hidden");$("problemSetup")?.classList.add("hidden");$("quizPanel").classList.add("hidden");$("scoreCard").classList.add("hidden");$("bottomSaveCard")?.classList.remove("hidden");$("loadCard")?.classList.add("hidden");document.querySelectorAll(".quick-side-pick").forEach(el=>el.style.display="grid");renderMeta();renderBoard();renderControls();pickSide(G.side);requestAnimationFrame(()=>$("boardCard").scrollIntoView({behavior:"auto",block:"start"}));const teai=G.meta["手合割"]||"平手";if(teai.indexOf("平手")<0)toast("注意：平手以外は正しく表示できない場合があります");else toast("棋譜を読み込みました（"+LAST+"手）");return true;}
+function loadKif(text,opts={}){let parsed;try{parsed=parseKif(text);}catch(e){toast("棋譜の解析に失敗しました");return false;}if(!parsed.moves.length){toast("指し手が見つかりませんでした");return false;}let positions;try{positions=buildPositions(parsed.moves);}catch(e){toast("盤面の再現に失敗しました："+e.message);return false;}G={mode:"kifu",sourceFormat:"kif",meta:parsed.meta,moves:parsed.moves,positions,cur:opts.cur||0,kifText:text,libId:opts.libId||null,side:opts.side||G.side||"b",title:gameTitle(parsed.meta),reviewPlys:opts.reviewPlys||null,reviewLabel:opts.reviewLabel||"",flipped:opts.flipped!==undefined?opts.flipped:G.flipped||false,problemSet:null,problemSetText:"",problemSetId:null,problems:[]};LAST=G.moves.length;Q.active=false;document.body.classList.remove("quiz-on");$("boardCard").classList.remove("hidden");$("quizSetup").classList.remove("hidden");$("problemSetup")?.classList.add("hidden");$("quizPanel").classList.add("hidden");$("scoreCard").classList.add("hidden");$("bottomSaveCard")?.classList.remove("hidden");$("loadCard")?.classList.add("hidden");document.querySelectorAll(".quick-side-pick").forEach(el=>el.style.display="grid");renderMeta();renderBoard();renderControls();pickSide(G.side);afterLoadV12();const teai=G.meta["手合割"]||"平手";if(teai.indexOf("平手")<0)toast("注意：平手以外は正しく表示できない場合があります");else toast("棋譜を読み込みました（"+LAST+"手）");return true;}
 function loadFromText(){const text=$("kifText").value.trim();if(!text){toast("棋譜を貼り付けてください");return;}loadKif(text);}
 $("fileInput").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const buf=rd.result;let text="";try{text=new TextDecoder("utf-8",{fatal:true}).decode(buf);}catch(err){try{text=new TextDecoder("shift_jis").decode(buf);}catch(e2){text=new TextDecoder("utf-8").decode(buf);}}$("kifText").value=text;loadKif(text);};rd.readAsArrayBuffer(f);});
 function insertSample(){const s=`手合割：平手
@@ -422,7 +530,7 @@ function numOrNull(v){if(v===undefined||v===null||v==="")return null;const n=Num
 function normalizeMoveObj(m,fallbackText=""){if(typeof m==="string")return {text:m,usi:"",scoreAfter:null};m=m||{};return {text:m.text||m.kif||m.moveText||m.move||m.usi||fallbackText||"",usi:m.usi||m.moveUsi||"",scoreAfter:numOrNull(m.scoreAfter??m.score??m.eval??m.evaluation)};}
 function normalizeProblemSet(obj,rawText=""){const src=Array.isArray(obj)?{title:"局面問題集",problems:obj}:obj;const rawProblems=src.problems||src.items||src.questions||[];if(!Array.isArray(rawProblems)||!rawProblems.length)throw new Error("problems配列が見つかりません");const title=src.title||src.name||"局面問題集";const problems=rawProblems.map((pr,i)=>{const sfen=pr.positionSfen||pr.sfen||pr.position||pr.position_sfen;const pos=parseSfenPosition(sfen);const best=normalizeMoveObj(pr.bestMove||pr.best||pr.aiBestMove||pr.aiBest,pr.bestMoveText||pr.bestText);const played=normalizeMoveObj(pr.playedMove||pr.actualMove||pr.sonMove||pr.userMove,pr.playedMoveText||pr.actualMoveText);const candidates=(pr.candidateMoves||pr.candidates||pr.pvCandidates||[]).map((c,j)=>{const mv=normalizeMoveObj(c);return {rank:c.rank||j+1,text:mv.text,usi:mv.usi,score:numOrNull(c.score??c.eval??c.scoreAfter),pv:c.pv||[]};});return {id:pr.id||("p"+String(i+1).padStart(3,"0")),index:i,originalPly:numOrNull(pr.originalPly??pr.ply??pr.moveNumber),sideToMove:sideToCode(pr.sideToMove||pr.side||pos.turn),positionSfen:normalizeSfen(sfen),position:pos,questionTitle:pr.questionTitle||pr.title||((pr.originalPly||pr.ply)?(pr.originalPly||pr.ply)+"手目 次の一手":"問題"+(i+1)),playedMove:played,bestMove:best,candidateMoves:candidates,scoreBefore:numOrNull(pr.scoreBefore??pr.evalBefore),scoreDrop:numOrNull(pr.scoreDrop??pr.evalDrop),severity:pr.severity||"",themeTags:pr.themeTags||pr.tags||[],note:pr.note||pr.comment||"",raw:pr};});const hash=simpleHash(rawText||JSON.stringify(src));return {format:src.format||"shogi-nextmove-problemset",version:src.version||1,title,source:src.source||{},engine:src.engine||{},hash,problems};}
 function loadProblemSetRaw(text,opts={}){let obj;try{obj=JSON.parse(text);}catch(e){toast("問題集JSONの解析に失敗しました");return false;}return loadProblemSetObject(obj,{...opts,text});}
-function loadProblemSetObject(obj,opts={}){let ps;try{ps=normalizeProblemSet(obj,opts.text||JSON.stringify(obj));}catch(e){toast("問題集の読み込みに失敗しました："+e.message);return false;}const start=Math.max(0,Math.min(ps.problems.length-1,opts.cur||0));G={mode:"problem",sourceFormat:"problem",meta:{"表題":ps.title,"棋戦":ps.source?.eventName||ps.source?.event||"","開始日時":ps.source?.playedAt||ps.source?.date||"","先手":ps.source?.blackPlayer||ps.source?.sente||"","後手":ps.source?.whitePlayer||ps.source?.gote||""},moves:[],positions:ps.problems.map(pr=>clone(pr.position)),cur:start,kifText:"",libId:null,side:"both",title:ps.title,reviewPlys:null,reviewLabel:"",flipped:opts.flipped!==undefined?opts.flipped:G.flipped||false,problemSet:ps,problemSetText:opts.text||JSON.stringify(obj),problemSetId:opts.problemSetId||null,problems:ps.problems};LAST=ps.problems.length-1;Q.active=false;document.body.classList.remove("quiz-on");$("boardCard").classList.remove("hidden");$("quizSetup").classList.add("hidden");$("problemSetup")?.classList.remove("hidden");$("quizPanel").classList.add("hidden");$("scoreCard").classList.add("hidden");$("bottomSaveCard")?.classList.add("hidden");$("loadCard")?.classList.add("hidden");document.querySelectorAll(".quick-side-pick").forEach(el=>el.style.display="none");renderMeta();renderBoard();renderControls();requestAnimationFrame(()=>$("boardCard").scrollIntoView({behavior:"auto",block:"start"}));toast("局面問題集を読み込みました（"+ps.problems.length+"問）");return true;}
+function loadProblemSetObject(obj,opts={}){let ps;try{ps=normalizeProblemSet(obj,opts.text||JSON.stringify(obj));}catch(e){toast("問題集の読み込みに失敗しました："+e.message);return false;}const start=Math.max(0,Math.min(ps.problems.length-1,opts.cur||0));G={mode:"problem",sourceFormat:"problem",meta:{"表題":ps.title,"棋戦":ps.source?.eventName||ps.source?.event||"","開始日時":ps.source?.playedAt||ps.source?.date||"","先手":ps.source?.blackPlayer||ps.source?.sente||"","後手":ps.source?.whitePlayer||ps.source?.gote||""},moves:[],positions:ps.problems.map(pr=>clone(pr.position)),cur:start,kifText:"",libId:null,side:"both",title:ps.title,reviewPlys:null,reviewLabel:"",flipped:opts.flipped!==undefined?opts.flipped:G.flipped||false,problemSet:ps,problemSetText:opts.text||JSON.stringify(obj),problemSetId:opts.problemSetId||null,problems:ps.problems};LAST=ps.problems.length-1;Q.active=false;document.body.classList.remove("quiz-on");$("boardCard").classList.remove("hidden");$("quizSetup").classList.add("hidden");$("problemSetup")?.classList.remove("hidden");$("quizPanel").classList.add("hidden");$("scoreCard").classList.add("hidden");$("bottomSaveCard")?.classList.add("hidden");$("loadCard")?.classList.add("hidden");document.querySelectorAll(".quick-side-pick").forEach(el=>el.style.display="none");renderMeta();renderBoard();renderControls();afterLoadV12();toast("局面問題集を読み込みました（"+ps.problems.length+"問）");return true;}
 function loadProblemSetFromText(){const text=$("problemJsonText").value.trim();if(!text){toast("問題集JSONを貼り付けてください");return;}loadProblemSetRaw(text);}
 $("problemFileInput").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const text=String(rd.result||"");$("problemJsonText").value=text;loadProblemSetRaw(text);};rd.readAsText(f,"UTF-8");});
 $("otherFormatFileInput").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const text=String(rd.result||"");$("otherFormatText").value=text;detectAndLoadOtherFormat(text);};rd.readAsText(f,"UTF-8");});
@@ -464,6 +572,7 @@ function renderBoard(){
   if(G.mode==="problem"){const pr=G.problems[G.cur];$("lastMoveDisp").textContent=pr?(pr.questionTitle||("問題"+(G.cur+1))):"局面問題";$("plyNum").textContent=G.cur+1;$("plyTotal").textContent=G.problems.length;}else{const lm=G.cur>0?G.moves[G.cur-1]:null;$("lastMoveDisp").textContent=lm?"（"+G.cur+"手目）"+moveJP(lm):"開始局面";$("plyNum").textContent=G.cur;$("plyTotal").textContent=LAST;}
   updateFlipButtonText();
   renderPositionStatus();
+  updateWorkspaceV12();
 }
 function updateFlipButtonText(){
   const label=G.flipped?"通常":"反転";
@@ -492,20 +601,21 @@ function toggleBoardFlip(){
   toast(G.flipped?"後手側を下に表示します":"先手側を下に表示します");
 }
 function renderPositionStatus(){if(G.mode==="problem"){const pr=G.problems[G.cur];if(!pr){$("positionStatus").innerHTML="問題がありません。";return;}const tags=(pr.themeTags||[]).join("・");$("positionStatus").innerHTML="<div><b>現在</b> 問題"+(G.cur+1)+"/"+G.problems.length+"</div>"+"<div><b>手番</b> "+problemSideLabel(pr.sideToMove)+"</div>"+(pr.originalPly?"<div><b>元棋譜</b> "+pr.originalPly+"手目</div>":"")+(pr.severity?"<div><b>分類</b> "+esc(pr.severity)+"</div>":"")+(tags?"<div class='small'>タグ："+esc(tags)+"</div>":"")+"<div class='small'>答えを見るとAI最善手、実戦手、評価値を表示します。</div>";return;}const next=G.moves[G.cur];const side=next?(next.color==="b"?"▲先手":"△後手"):"終局";$("positionStatus").innerHTML="<div><b>現在</b> "+G.cur+"手目/"+LAST+"手</div>"+"<div><b>次の手番</b> "+side+"</div>"+(next?"<div class='small'>次の手は、クイズ中は答えを見るまで表示しません。</div>":"<div class='small'>最終手まで進みました。</div>")+(G.reviewPlys?"<div class='note'>復習対象のみ："+G.reviewPlys.length+"問</div>":"");}
-function renderControls(){const disabled=Q.active;$("navRow").querySelectorAll("button").forEach(b=>b.disabled=disabled);}
+function renderControls(){const disabled=Q.active;$("navRow").querySelectorAll("button").forEach(b=>b.disabled=disabled);updateWorkspaceV12();}
 function goPly(n){if(Q.active)return;const max=G.mode==="problem"?Math.max(0,G.problems.length-1):LAST;G.cur=Math.max(0,Math.min(max,n));if(G.mode==="problem")resetProblemPosition(G.cur);renderBoard();}
 function step(d){goPly(G.cur+d);}
 function pickSide(s){G.side=s;document.querySelectorAll("[data-side]").forEach(b=>b.classList.toggle("on",b.dataset.side===s));}
 function isTargetPly(ply){const m=G.moves[ply-1];if(!m)return false;if(G.reviewPlys&& !G.reviewPlys.includes(ply))return false;if(G.side!=="both"&&G.side!==m.color)return false;return true;}
 function countPlannedTargets(start){let n=0;for(let p=start+1;p<=LAST;p++)if(isTargetPly(p))n++;return n;}
-function startQuiz(){if(G.mode==="problem"){startProblemQuiz(G.cur||0);return;}if(!G.moves.length){toast("棋譜を読み込んでください");return;}if(!G.side){toast("予想するサイドを選んでください");return;}if(G.cur>=LAST){toast("最終手の手前で開始してください");return;}const planned=countPlannedTargets(G.cur);if(!planned){toast("この条件では出題対象がありません");return;}Q={active:true,startPly:G.cur,target:G.cur,records:[],phase:"think",thinkStart:0,timerId:null,side:G.side,reviewPlys:G.reviewPlys||null,sessionStart:Date.now(),judgement:null,thinkMs:0,pauseId:null,predictedMove:"",draftTags:[],draftNote:""};$("quizSetup").classList.add("hidden");$("scoreCard").classList.add("hidden");$("quizPanel").classList.remove("hidden");document.body.classList.add("quiz-on");renderControls();quizStep();}
+function startQuiz(){if(studyModeV12!=="quiz"||Q.active)return;if(G.mode==="problem"){startProblemQuiz(G.cur||0);return;}if(!G.moves.length){toast("棋譜を読み込んでください");return;}if(!G.side){toast("予想するサイドを選んでください");return;}if(G.cur>=LAST){toast("最終手の手前で開始してください");return;}const planned=countPlannedTargets(G.cur);if(!planned){toast("この条件では出題対象がありません");return;}beginQuizV12();Q={active:true,startPly:G.cur,target:G.cur,records:[],phase:"think",thinkStart:0,timerId:null,side:G.side,reviewPlys:G.reviewPlys||null,sessionStart:Date.now(),judgement:null,thinkMs:0,pauseId:null,predictedMove:"",draftTags:[],draftNote:""};$("quizSetup").classList.add("hidden");$("scoreCard").classList.add("hidden");$("quizPanel").classList.remove("hidden");document.body.classList.add("quiz-on");renderControls();quizStep();}
 function quizStep(){const target=G.cur+1;if(target>LAST){finishQuiz();return;}if(!isTargetPly(target)){G.cur=target;renderBoard();quizStep();return;}Q.target=target;Q.phase="think";Q.judgement=null;Q.predictedMove="";Q.draftTags=[];Q.draftNote="";Q.thinkStart=Date.now();startTimer();renderThink();}
-function scrollForQuiz(){if(!Q.active)return;requestAnimationFrame(()=>window.scrollTo({top:0,behavior:"auto"}));}
+function scrollForQuiz(){updateWorkspaceV12();}
 function startTimer(){stopTimer();Q.timerId=setInterval(()=>{const el=$("qTimer");if(!el)return;const s=Math.floor((Date.now()-Q.thinkStart)/1000);el.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");},250);}
 function stopTimer(){if(Q.timerId){clearInterval(Q.timerId);Q.timerId=null;}}
-function renderThink(){const m=G.moves[Q.target-1];const turn=m.color==="b"?"▲先手":"△後手";const solved=Q.records.length;const planned=countPlannedTargets(Q.startPly);const prev=G.cur>0?moveJP(G.moves[G.cur-1]):"開始局面";$("quizPanel").innerHTML="<div class='turn'>"+turn+"番：次の一手</div>"+"<div class='small quiz-info'>"+Q.target+"手目　"+(solved+1)+"/"+planned+"問　直前："+esc(prev)+"　<span class='timer' id='qTimer'>0:00</span><button class='flip-inline' id='flipBtnQuiz' onclick='toggleBoardFlip()'>"+(G.flipped?"通常":"反転")+"</button></div>"+"<button class='primary answer-btn' onclick='revealMove()'>答えを見る</button>"+"<div class='quiz-mini-row'><button class='ghost' onclick='pauseQuiz()'>一時停止</button><button class='ghost' onclick='finishQuiz()'>終了</button></div>";scrollForQuiz();}
+function renderThink(){clearDetailsV12();const m=G.moves[Q.target-1];const turn=m.color==="b"?"▲先手":"△後手";const solved=Q.records.length;const planned=countPlannedTargets(Q.startPly);const prev=G.cur>0?moveJP(G.moves[G.cur-1]):"開始局面";$("quizPanel").innerHTML="<div class='turn'>"+turn+"番：次の一手</div>"+"<div class='small quiz-info'>"+Q.target+"手目　"+(solved+1)+"/"+planned+"問　直前："+esc(prev)+"　<span class='timer' id='qTimer'>0:00</span><button class='flip-inline' id='flipBtnQuiz' onclick='toggleBoardFlip()'>"+(G.flipped?"通常":"反転")+"</button></div>"+"<button class='primary answer-btn' onclick='revealMove()'>答えを見る</button>"+"<div class='quiz-mini-row'><button class='ghost' onclick='pauseQuiz()'>一時停止</button><button class='ghost' onclick='finishQuiz()'>終了</button><button class='ghost' onclick='cancelQuizV12()'>キャンセル</button></div>";scrollForQuiz();}
 function revealMove(){stopTimer();Q.thinkMs=Date.now()-Q.thinkStart;Q.predictedMove=($("predictedMove")?.value||"").trim();G.cur=Q.target;renderBoard();Q.phase="record";renderRecord();}
 function renderRecord(){
+  clearDetailsV12();
   const m=G.moves[Q.target-1];
   const comment=m.comment?`<div class="note compact-note"><b>棋譜コメント</b><br>${esc(m.comment).replace(/\n/g,"<br>")}</div>`:"";
   $("quizPanel").innerHTML=
@@ -518,26 +628,26 @@ function renderRecord(){
     `<div class="chips compact-chips">${TAGS.map(t=>`<button class="chip" data-tag="${escAttr(t)}" onclick="toggleChip(this)">${esc(t)}</button>`).join("")}</div>`+
     `<div class="field compact-field detail-note" style="text-align:left"><textarea id="recordNote" rows="2" placeholder="詳しいメモ">${esc(Q.draftNote||"")}</textarea></div>`;
   if(Q.judgement)selectJudge(Q.judgement);
-  (Q.draftTags||[]).forEach(t=>document.querySelectorAll(".chip").forEach(b=>{if(b.dataset.tag===t)b.classList.add("on");}));
-  scrollForQuiz();
+  (Q.draftTags||[]).forEach(t=>document.querySelectorAll("#quizPanel .chip, #quizDetailsContent .chip").forEach(b=>{if(b.dataset.tag===t)b.classList.add("on");}));
+  compactRecordV12();scrollForQuiz();
 }
 function selectJudge(v){Q.judgement=v;[["judgeMatch","match"],["judgePartial","partial"],["judgeMiss","miss"]].forEach(([id,val])=>{$(id).className=v===val?"sel-"+val:"";});}
 function toggleChip(btn){btn.classList.toggle("on");}
-function saveRecordAndNext(){if(!Q.judgement){toast("○、△、×を選んでください");return;}const tags=[...document.querySelectorAll(".chip.on")].map(b=>b.dataset.tag);const m=G.moves[Q.target-1];Q.records.push({ply:Q.target,side:m.color,actualMove:moveJP(m),rawMove:m.rawText||"",predictedMove:($("predictedMove2").value||"").trim(),judgement:Q.judgement,tags,note:($("recordNote").value||"").trim(),thinkMs:Q.thinkMs,createdAt:new Date().toISOString()});Q.predictedMove="";Q.draftTags=[];Q.draftNote="";quizStep();}
+function saveRecordAndNext(){if(!Q.judgement){toast("○、△、×を選んでください");return;}const tags=[...document.querySelectorAll("#quizPanel .chip.on, #quizDetailsContent .chip.on")].map(b=>b.dataset.tag);const m=G.moves[Q.target-1];Q.records.push({ply:Q.target,side:m.color,actualMove:moveJP(m),rawMove:m.rawText||"",predictedMove:($("predictedMove2").value||"").trim(),judgement:Q.judgement,tags,note:($("recordNote").value||"").trim(),thinkMs:Q.thinkMs,createdAt:new Date().toISOString()});Q.predictedMove="";Q.draftTags=[];Q.draftNote="";quizStep();}
 function captureRecordDraft(){
   if(Q.phase!=="record")return;
-  Q.predictedMove=($("predictedMove2")?.value||Q.predictedMove||"").trim();
-  Q.draftTags=[...document.querySelectorAll(".chip.on")].map(b=>b.dataset.tag);
-  Q.draftNote=($("recordNote")?.value||Q.draftNote||"").trim();
+  Q.predictedMove=($("predictedMove2")?.value??Q.predictedMove??"").trim();
+  Q.draftTags=[...document.querySelectorAll("#quizPanel .chip.on, #quizDetailsContent .chip.on")].map(b=>b.dataset.tag);
+  Q.draftNote=($("recordNote")?.value??Q.draftNote??"").trim();
 }
 
-function startProblemQuiz(startIndex=0){if(G.mode!=="problem"||!G.problems.length){toast("局面問題集を読み込んでください");return;}const start=Math.max(0,Math.min(G.problems.length-1,startIndex||0));Q={active:true,mode:"problem",startPly:start,target:start,records:[],phase:"think",thinkStart:0,timerId:null,side:"both",reviewPlys:null,sessionStart:Date.now(),judgement:null,thinkMs:0,pauseId:null,predictedMove:"",draftTags:[],draftNote:""};$("quizSetup").classList.add("hidden");$("problemSetup")?.classList.add("hidden");$("scoreCard").classList.add("hidden");$("quizPanel").classList.remove("hidden");document.body.classList.add("quiz-on");renderControls();problemQuizStep();}
+function startProblemQuiz(startIndex=0){if(studyModeV12!=="quiz"||Q.active)return;if(G.mode!=="problem"||!G.problems.length){toast("局面問題集を読み込んでください");return;}const start=Math.max(0,Math.min(G.problems.length-1,startIndex||0));beginQuizV12();Q={active:true,mode:"problem",startPly:start,target:start,records:[],phase:"think",thinkStart:0,timerId:null,side:"both",reviewPlys:null,sessionStart:Date.now(),judgement:null,thinkMs:0,pauseId:null,predictedMove:"",draftTags:[],draftNote:""};$("quizSetup").classList.add("hidden");$("problemSetup")?.classList.add("hidden");$("scoreCard").classList.add("hidden");$("quizPanel").classList.remove("hidden");document.body.classList.add("quiz-on");renderControls();problemQuizStep();}
 function problemQuizStep(){if(Q.target>=G.problems.length){finishProblemQuiz();return;}G.cur=Q.target;resetProblemPosition(G.cur);renderBoard();Q.phase="think";Q.judgement=null;Q.predictedMove="";Q.draftTags=[];Q.draftNote="";Q.thinkStart=Date.now();startTimer();renderProblemThink();}
-function renderProblemThink(){const pr=G.problems[Q.target];const title=pr.questionTitle||("問題"+(Q.target+1));const meta=(pr.originalPly?"元棋譜"+pr.originalPly+"手目　":"")+problemSideLabel(pr.sideToMove);$("quizPanel").innerHTML="<div class='turn'>"+esc(title)+"</div>"+"<div class='small quiz-info'>問題"+(Q.target+1)+"/"+G.problems.length+"　"+esc(meta)+"　<span class='timer' id='qTimer'>0:00</span><button class='flip-inline' id='flipBtnQuiz' onclick='toggleBoardFlip()'>"+(G.flipped?"通常":"反転")+"</button></div>"+(pr.severity?"<div class='small'>"+esc(pr.severity)+"</div>":"")+"<button class='primary answer-btn' onclick='revealProblemMove()'>答えを見る</button>"+"<div class='quiz-mini-row'><button class='ghost' onclick='pauseQuiz()'>一時停止</button><button class='ghost' onclick='finishProblemQuiz()'>終了</button></div>";scrollForQuiz();}
+function renderProblemThink(){clearDetailsV12();const pr=G.problems[Q.target];const title=pr.questionTitle||("問題"+(Q.target+1));const meta=(pr.originalPly?"元棋譜"+pr.originalPly+"手目　":"")+problemSideLabel(pr.sideToMove);$("quizPanel").innerHTML="<div class='turn'>"+esc(title)+"</div>"+"<div class='small quiz-info'>問題"+(Q.target+1)+"/"+G.problems.length+"　"+esc(meta)+"　<span class='timer' id='qTimer'>0:00</span><button class='flip-inline' id='flipBtnQuiz' onclick='toggleBoardFlip()'>"+(G.flipped?"通常":"反転")+"</button></div>"+(pr.severity?"<div class='small'>"+esc(pr.severity)+"</div>":"")+"<button class='primary answer-btn' onclick='revealProblemMove()'>答えを見る</button>"+"<div class='quiz-mini-row'><button class='ghost' onclick='pauseQuiz()'>一時停止</button><button class='ghost' onclick='finishProblemQuiz()'>終了</button><button class='ghost' onclick='cancelQuizV12()'>キャンセル</button></div>";scrollForQuiz();}
 function revealProblemMove(){stopTimer();Q.thinkMs=Date.now()-Q.thinkStart;Q.predictedMove=($('predictedMove')?.value||"").trim();const pr=G.problems[Q.target];const to=usiDestination(pr.bestMove?.usi||pr.playedMove?.usi);if(to&&G.positions[G.cur])G.positions[G.cur].last=to;renderBoard();Q.phase="record";renderProblemRecord();}
-function renderProblemRecord(){const pr=G.problems[Q.target];const evalParts=[];if(pr.scoreBefore!==null&&pr.scoreBefore!==undefined)evalParts.push("前 "+formatEval(pr.scoreBefore));if(pr.bestMove?.scoreAfter!==null&&pr.bestMove?.scoreAfter!==undefined)evalParts.push("最善後 "+formatEval(pr.bestMove.scoreAfter));if(pr.playedMove?.scoreAfter!==null&&pr.playedMove?.scoreAfter!==undefined)evalParts.push("実戦後 "+formatEval(pr.playedMove.scoreAfter));if(pr.scoreDrop!==null&&pr.scoreDrop!==undefined)evalParts.push("低下 "+formatEval(pr.scoreDrop));const cand=(pr.candidateMoves||[]).slice(0,3).map(c=>"<div class='small'>"+c.rank+". "+esc(c.text||c.usi||"")+"　評価値 "+formatEval(c.score)+"</div>").join("");const tags=[...new Set([...(pr.themeTags||[]),...TAGS])];$("quizPanel").innerHTML=`<div class="small">問題${Q.target+1}/${G.problems.length}　思考時間：${fmtMs(Q.thinkMs)} <button class="flip-inline" id="flipBtnQuiz" onclick="toggleBoardFlip()">${G.flipped?"通常":"反転"}</button></div>`+`<div class="answer-move">最善手：${esc(problemMoveText(pr.bestMove))}</div>`+`<div class="small">実戦手：${esc(problemMoveText(pr.playedMove))}</div>`+(evalParts.length?`<div class="note compact-note">評価値：${esc(evalParts.join("　"))}</div>`:"")+(cand?`<div class="note compact-note"><b>候補手</b><br>${cand}</div>`:"")+(pr.note?`<div class="note compact-note"><b>問題メモ</b><br>${esc(pr.note).replace(/\n/g,"<br>")}</div>`:"")+`<div class="judge-row record-buttons"><button id="judgeMatch" onclick="selectJudge('match')">○</button><button id="judgePartial" onclick="selectJudge('partial')">△</button><button id="judgeMiss" onclick="selectJudge('miss')">×</button><button id="nextBtn" class="primary" onclick="saveProblemRecordAndNext()">次へ</button></div>`+`<button class="ghost quit-btn" onclick="pauseQuiz()">一時停止</button>`+`<div class="field compact-field" style="text-align:left"><label>自分の予想手・メモ</label><input type="text" id="predictedMove2" value="${escAttr(Q.predictedMove||"")}" placeholder="予想手や短いメモ"></div>`+`<div class="chips compact-chips">${tags.map(t=>`<button class="chip" data-tag="${escAttr(t)}" onclick="toggleChip(this)">${esc(t)}</button>`).join("")}</div>`+`<div class="field compact-field detail-note" style="text-align:left"><textarea id="recordNote" rows="2" placeholder="詳しいメモ">${esc(Q.draftNote||"")}</textarea></div>`;if(Q.judgement)selectJudge(Q.judgement);(Q.draftTags||[]).forEach(t=>document.querySelectorAll(".chip").forEach(b=>{if(b.dataset.tag===t)b.classList.add("on");}));scrollForQuiz();}
-function saveProblemRecordAndNext(){if(!Q.judgement){toast("○、△、×を選んでください");return;}const pr=G.problems[Q.target];const tags=[...document.querySelectorAll(".chip.on")].map(b=>b.dataset.tag);Q.records.push({problemNo:Q.target+1,problemId:pr.id,ply:pr.originalPly||Q.target+1,side:pr.sideToMove,actualMove:problemMoveText(pr.bestMove),bestMove:problemMoveText(pr.bestMove),playedMove:problemMoveText(pr.playedMove),predictedMove:($("predictedMove2").value||"").trim(),judgement:Q.judgement,tags,note:($("recordNote").value||"").trim(),thinkMs:Q.thinkMs,scoreBefore:pr.scoreBefore,bestScore:pr.bestMove?.scoreAfter,playedScore:pr.playedMove?.scoreAfter,scoreDrop:pr.scoreDrop,createdAt:new Date().toISOString()});Q.predictedMove="";Q.draftTags=[];Q.draftNote="";Q.target++;problemQuizStep();}
-function finishProblemQuiz(){stopTimer();const pauseId=Q.pauseId;Q.active=false;document.body.classList.remove("quiz-on");renderControls();$("quizPanel").classList.add("hidden");const score=calcScore(Q.records);Q.lastSession={id:uid(),type:"problemset",problemSetHash:G.problemSet?.hash,title:G.title,startPly:(Q.startPly||0)+1,endPly:Math.min(G.problems.length,Q.target),side:"problem",startedAt:new Date(Q.sessionStart||Date.now()).toISOString(),endedAt:new Date().toISOString(),records:Q.records,score};if(pauseId)removePause(pauseId);renderScore(Q.lastSession);$("scoreCard").classList.remove("hidden");$("scoreCard").scrollIntoView({behavior:"smooth",block:"start"});}
+function renderProblemRecord(){clearDetailsV12();const pr=G.problems[Q.target];const evalParts=[];if(pr.scoreBefore!==null&&pr.scoreBefore!==undefined)evalParts.push("前 "+formatEval(pr.scoreBefore));if(pr.bestMove?.scoreAfter!==null&&pr.bestMove?.scoreAfter!==undefined)evalParts.push("最善後 "+formatEval(pr.bestMove.scoreAfter));if(pr.playedMove?.scoreAfter!==null&&pr.playedMove?.scoreAfter!==undefined)evalParts.push("実戦後 "+formatEval(pr.playedMove.scoreAfter));if(pr.scoreDrop!==null&&pr.scoreDrop!==undefined)evalParts.push("低下 "+formatEval(pr.scoreDrop));const cand=(pr.candidateMoves||[]).slice(0,3).map(c=>"<div class='small'>"+c.rank+". "+esc(c.text||c.usi||"")+"　評価値 "+formatEval(c.score)+"</div>").join("");const tags=[...new Set([...(pr.themeTags||[]),...TAGS])];$("quizPanel").innerHTML=`<div class="small">問題${Q.target+1}/${G.problems.length}　思考時間：${fmtMs(Q.thinkMs)} <button class="flip-inline" id="flipBtnQuiz" onclick="toggleBoardFlip()">${G.flipped?"通常":"反転"}</button></div>`+`<div class="answer-move">最善手：${esc(problemMoveText(pr.bestMove))}</div>`+`<div class="small">実戦手：${esc(problemMoveText(pr.playedMove))}</div>`+(evalParts.length?`<div class="note compact-note">評価値：${esc(evalParts.join("　"))}</div>`:"")+(cand?`<div class="note compact-note"><b>候補手</b><br>${cand}</div>`:"")+(pr.note?`<div class="note compact-note"><b>問題メモ</b><br>${esc(pr.note).replace(/\n/g,"<br>")}</div>`:"")+`<div class="judge-row record-buttons"><button id="judgeMatch" onclick="selectJudge('match')">○</button><button id="judgePartial" onclick="selectJudge('partial')">△</button><button id="judgeMiss" onclick="selectJudge('miss')">×</button><button id="nextBtn" class="primary" onclick="saveProblemRecordAndNext()">次へ</button></div>`+`<button class="ghost quit-btn" onclick="pauseQuiz()">一時停止</button>`+`<div class="field compact-field" style="text-align:left"><label>自分の予想手・メモ</label><input type="text" id="predictedMove2" value="${escAttr(Q.predictedMove||"")}" placeholder="予想手や短いメモ"></div>`+`<div class="chips compact-chips">${tags.map(t=>`<button class="chip" data-tag="${escAttr(t)}" onclick="toggleChip(this)">${esc(t)}</button>`).join("")}</div>`+`<div class="field compact-field detail-note" style="text-align:left"><textarea id="recordNote" rows="2" placeholder="詳しいメモ">${esc(Q.draftNote||"")}</textarea></div>`;if(Q.judgement)selectJudge(Q.judgement);(Q.draftTags||[]).forEach(t=>document.querySelectorAll("#quizPanel .chip, #quizDetailsContent .chip").forEach(b=>{if(b.dataset.tag===t)b.classList.add("on");}));compactRecordV12();scrollForQuiz();}
+function saveProblemRecordAndNext(){if(!Q.judgement){toast("○、△、×を選んでください");return;}const pr=G.problems[Q.target];const tags=[...document.querySelectorAll("#quizPanel .chip.on, #quizDetailsContent .chip.on")].map(b=>b.dataset.tag);Q.records.push({problemNo:Q.target+1,problemId:pr.id,ply:pr.originalPly||Q.target+1,side:pr.sideToMove,actualMove:problemMoveText(pr.bestMove),bestMove:problemMoveText(pr.bestMove),playedMove:problemMoveText(pr.playedMove),predictedMove:($("predictedMove2").value||"").trim(),judgement:Q.judgement,tags,note:($("recordNote").value||"").trim(),thinkMs:Q.thinkMs,scoreBefore:pr.scoreBefore,bestScore:pr.bestMove?.scoreAfter,playedScore:pr.playedMove?.scoreAfter,scoreDrop:pr.scoreDrop,createdAt:new Date().toISOString()});Q.predictedMove="";Q.draftTags=[];Q.draftNote="";Q.target++;problemQuizStep();}
+function finishProblemQuiz(){stopTimer();const pauseId=Q.pauseId;Q.active=false;document.body.classList.remove("quiz-on");renderControls();$("quizPanel").classList.add("hidden");const score=calcScore(Q.records);Q.lastSession={id:uid(),type:"problemset",problemSetHash:G.problemSet?.hash,title:G.title,startPly:(Q.startPly||0)+1,endPly:Math.min(G.problems.length,Q.target),side:"problem",startedAt:new Date(Q.sessionStart||Date.now()).toISOString(),endedAt:new Date().toISOString(),records:Q.records,score};if(pauseId)removePause(pauseId);renderScore(Q.lastSession);$("scoreCard").classList.remove("hidden");afterFinishV12();}
 function makePauseData(){
   captureRecordDraft();
   const thinkElapsedMs=Q.phase==="think"?Math.max(0,Date.now()-Q.thinkStart):0;
@@ -545,6 +655,7 @@ function makePauseData(){
   return {
     id:Q.pauseId||uid(),
     mode:"kifu",
+    sourceFormat:G.sourceFormat||"kif",
     gameHash:simpleHash(G.kifText),
     title:G.title,
     meta:G.meta,
@@ -588,8 +699,9 @@ function pauseQuiz(){
   Q.active=false;
   document.body.classList.remove("quiz-on");
   renderControls();
-  $("quizPanel").classList.remove("hidden");
-  $("quizPanel").innerHTML=`<div class="pause-card"><div class="turn">一時停止しました</div><div class="small">${esc(G.title)}　${pause.q.target}手目前後まで保存</div><div class="row2" style="margin-top:8px"><button class="primary" onclick="resumePause('${pause.id}')">再開</button><button class="ghost" onclick="switchTab('lib')">ライブラリで見る</button></div></div>`;
+  pausedOnScreenV12=pause.id;
+  $("quizPanel").classList.add("hidden");
+  clearDetailsV12();updateWorkspaceV12();
   toast("一時停止データを保存しました");
 }
 function removePause(id){
@@ -602,11 +714,11 @@ function resumePause(id){
   const db=loadDb();
   const pause=(db.pauses||[]).find(p=>p.id===id);
   if(!pause){toast("一時停止データが見つかりません");return;}
-  switchTab("study");
-  if(pause.mode==="problem"){const ok=loadProblemSetRaw(pause.problemSetText,{cur:pause.cur||0,problemSetId:pause.problemSetId||null,flipped:!!pause.flipped});if(!ok)return;Q={active:true,mode:"problem",startPly:pause.q.startPly,target:pause.q.target,records:pause.q.records||[],phase:pause.q.phase||"think",thinkStart:0,timerId:null,side:"both",reviewPlys:null,sessionStart:pause.q.sessionStart||Date.now(),judgement:pause.q.judgement||null,thinkMs:pause.q.thinkMs||0,pauseId:pause.id,predictedMove:pause.q.predictedMove||"",draftTags:pause.q.draftTags||[],draftNote:pause.q.draftNote||""};$("problemSetup")?.classList.add("hidden");$("scoreCard").classList.add("hidden");$("quizPanel").classList.remove("hidden");document.body.classList.add("quiz-on");renderControls();if(Q.phase==="record"){G.cur=Q.target;resetProblemPosition(G.cur);const pr=G.problems[G.cur];const to=usiDestination(pr?.bestMove?.usi||pr?.playedMove?.usi);if(to&&G.positions[G.cur])G.positions[G.cur].last=to;renderBoard();renderProblemRecord();}else{Q.phase="think";G.cur=Math.max(0,Q.target);resetProblemPosition(G.cur);renderBoard();Q.thinkStart=Date.now()-(pause.q.thinkElapsedMs||0);startTimer();renderProblemThink();}toast("一時停止データから再開しました");return;}
-  const ok=loadKif(pause.kifText,{libId:pause.libId||null,cur:pause.cur||0,side:pause.side||"b",reviewPlys:pause.reviewPlys||null,reviewLabel:pause.reviewLabel||"",flipped:!!pause.flipped});
+  studyModeV12="quiz";switchTab("study");
+  if(pause.mode==="problem"){const ok=loadProblemSetRaw(pause.problemSetText,{cur:pause.cur||0,problemSetId:pause.problemSetId||null,flipped:!!pause.flipped});if(!ok)return;beginResumeV12(pause);Q={active:true,mode:"problem",startPly:pause.q.startPly,target:pause.q.target,records:pause.q.records||[],phase:pause.q.phase||"think",thinkStart:0,timerId:null,side:"both",reviewPlys:null,sessionStart:pause.q.sessionStart||Date.now(),judgement:pause.q.judgement||null,thinkMs:pause.q.thinkMs||0,pauseId:pause.id,predictedMove:pause.q.predictedMove||"",draftTags:pause.q.draftTags||[],draftNote:pause.q.draftNote||""};$("problemSetup")?.classList.add("hidden");$("scoreCard").classList.add("hidden");$("quizPanel").classList.remove("hidden");document.body.classList.add("quiz-on");renderControls();if(Q.phase==="record"){G.cur=Q.target;resetProblemPosition(G.cur);const pr=G.problems[G.cur];const to=usiDestination(pr?.bestMove?.usi||pr?.playedMove?.usi);if(to&&G.positions[G.cur])G.positions[G.cur].last=to;renderBoard();renderProblemRecord();}else{Q.phase="think";G.cur=Math.max(0,Q.target);resetProblemPosition(G.cur);renderBoard();Q.thinkStart=Date.now()-(pause.q.thinkElapsedMs||0);startTimer();renderProblemThink();}toast("一時停止データから再開しました");return;}
+  const ok=loadGameSource({kifText:pause.kifText,sourceFormat:pause.sourceFormat||db.games.find(g=>g.id===pause.libId)?.sourceFormat||guessPauseFormatV12(pause.kifText)},{libId:pause.libId||null,cur:pause.cur||0,side:pause.side||"b",reviewPlys:pause.reviewPlys||null,reviewLabel:pause.reviewLabel||"",flipped:!!pause.flipped});
   if(!ok)return;
-  Q={active:true,startPly:pause.q.startPly,target:pause.q.target,records:pause.q.records||[],phase:pause.q.phase||"think",thinkStart:0,timerId:null,side:pause.side||"b",reviewPlys:pause.reviewPlys||null,sessionStart:pause.q.sessionStart||Date.now(),judgement:pause.q.judgement||null,thinkMs:pause.q.thinkMs||0,pauseId:pause.id,predictedMove:pause.q.predictedMove||"",draftTags:pause.q.draftTags||[],draftNote:pause.q.draftNote||""};
+  beginResumeV12(pause);Q={active:true,startPly:pause.q.startPly,target:pause.q.target,records:pause.q.records||[],phase:pause.q.phase||"think",thinkStart:0,timerId:null,side:pause.side||"b",reviewPlys:pause.reviewPlys||null,sessionStart:pause.q.sessionStart||Date.now(),judgement:pause.q.judgement||null,thinkMs:pause.q.thinkMs||0,pauseId:pause.id,predictedMove:pause.q.predictedMove||"",draftTags:pause.q.draftTags||[],draftNote:pause.q.draftNote||""};
   $("quizSetup").classList.add("hidden");
   $("scoreCard").classList.add("hidden");
   $("quizPanel").classList.remove("hidden");
@@ -643,10 +755,11 @@ function exportPauses(){
   URL.revokeObjectURL(a.href);
 }
 function calcScore(records){const hit=records.filter(r=>r.judgement==="match").length;const partial=records.filter(r=>r.judgement==="partial").length;const miss=records.filter(r=>r.judgement==="miss").length;const scoreValue=hit+partial*0.5;const rate=records.length?Math.round(scoreValue/records.length*1000)/10:0;const totalMs=records.reduce((s,r)=>s+(r.thinkMs||0),0);return {n:records.length,graded:records.length,hit,partial,miss,scoreValue,rate,totalMs};}
-function finishQuiz(){if(Q.mode==="problem"||G.mode==="problem"){finishProblemQuiz();return;}stopTimer();const pauseId=Q.pauseId;Q.active=false;document.body.classList.remove("quiz-on");renderControls();$("quizPanel").classList.add("hidden");const score=calcScore(Q.records);Q.lastSession={id:uid(),gameHash:simpleHash(G.kifText),side:G.side,startPly:Q.startPly,endPly:G.cur,reviewPlys:G.reviewPlys||null,reviewLabel:G.reviewLabel||"",startedAt:new Date(Q.sessionStart||Date.now()).toISOString(),endedAt:new Date().toISOString(),records:Q.records,score};if(pauseId)removePause(pauseId);renderScore(Q.lastSession);$("scoreCard").classList.remove("hidden");$("scoreCard").scrollIntoView({behavior:"smooth",block:"start"});}
+function finishQuiz(){if(Q.mode==="problem"||G.mode==="problem"){finishProblemQuiz();return;}stopTimer();const pauseId=Q.pauseId;Q.active=false;document.body.classList.remove("quiz-on");renderControls();$("quizPanel").classList.add("hidden");const score=calcScore(Q.records);Q.lastSession={id:uid(),gameHash:simpleHash(G.kifText),side:G.side,startPly:Q.startPly,endPly:G.cur,reviewPlys:G.reviewPlys||null,reviewLabel:G.reviewLabel||"",startedAt:new Date(Q.sessionStart||Date.now()).toISOString(),endedAt:new Date().toISOString(),records:Q.records,score};if(pauseId)removePause(pauseId);renderScore(Q.lastSession);$("scoreCard").classList.remove("hidden");afterFinishV12();}
 function judgementMark(j){return j==="match"?"○":j==="partial"?"△":"×";}
 function formatScoreValue(s){const v=(s.scoreValue!==undefined)?s.scoreValue:s.hit;return Number.isInteger(v)?String(v):v.toFixed(1);}
 function renderScore(session){
+  $("scoreCard").classList.remove("save-form-active");
   const sc=session.score;
   const isProblem=session.type==="problemset";
   let rows;
@@ -679,14 +792,14 @@ function renderScore(session){
     `<div class="row2" style="margin-top:10px"><button class="gold" onclick="openSaveDialog()">この成績をライブラリに記録</button><button class="ghost" onclick="exportSessionCsv()">この成績をCSVで書き出す</button></div>`;
 }
 function cycleJudgement(ply){const r=Q.lastSession.records.find(x=>(Q.lastSession.type==="problemset"?x.problemNo:x.ply)===ply);if(!r)return;r.judgement=r.judgement==="match"?"partial":r.judgement==="partial"?"miss":"match";Q.lastSession.score=calcScore(Q.lastSession.records);renderScore(Q.lastSession);}
-function restartSameKifu(){if(G.mode==="problem"){G.cur=0;Q.active=false;$("scoreCard").classList.add("hidden");$("problemSetup")?.classList.remove("hidden");resetProblemPosition(0);renderBoard();renderControls();$("boardCard").scrollIntoView({behavior:"smooth",block:"start"});return;}G.cur=0;G.reviewPlys=null;G.reviewLabel="";Q.active=false;$("scoreCard").classList.add("hidden");$("quizSetup").classList.remove("hidden");renderBoard();renderControls();$("boardCard").scrollIntoView({behavior:"smooth",block:"start"});}
+function restartSameKifu(){if(G.mode==="problem"){G.cur=0;Q.active=false;$("scoreCard").classList.add("hidden");$("problemSetup")?.classList.remove("hidden");resetProblemPosition(0);renderBoard();renderControls();afterRestartV12();return;}G.cur=0;G.reviewPlys=null;G.reviewLabel="";Q.active=false;$("scoreCard").classList.add("hidden");$("quizSetup").classList.remove("hidden");renderBoard();renderControls();afterRestartV12();}
 function splitTags(s){return String(s||"").split(/[・,、\/]+/).map(x=>x.trim()).filter(Boolean);}
 function chipField(id,label,value,presets){return "<div class='field'><label>"+label+"</label><input type='text' id='"+id+"' value='"+escAttr(value||"")+"' oninput='syncPreset(\""+id+"\")' placeholder='複数入力可'>"+"<div class='chips' id='ps-"+id+"'>"+presets.map(p=>"<button type='button' class='chip soft' onclick='togglePreset(\""+id+"\",\""+escAttr(p)+"\")'>"+esc(p)+"</button>").join("")+"</div></div>";}
 function togglePreset(id,val){const inp=$(id);const list=splitTags(inp.value);const i=list.indexOf(val);if(i>=0)list.splice(i,1);else list.push(val);inp.value=list.join("・");syncPreset(id);}
 function syncPreset(id){const list=splitTags($(id).value);document.querySelectorAll("#ps-"+id+" .chip").forEach(c=>c.classList.toggle("on",list.includes(c.textContent)));}
-function openSaveDialog(){if(!Q.lastSession){toast("保存する成績がありません");return;}if($("saveDlg"))$("saveDlg").remove();const db=loadDb();const existing=G.libId?db.games.find(g=>g.id===G.libId):db.games.find(g=>g.hash===simpleHash(G.kifText));const tags=existing?.tags||{senkei:G.meta["戦型"]||"",kakoiB:"",kakoiW:"",memo:""};const title=existing?.title||G.title;$("scoreCard").insertAdjacentHTML("beforeend","<div class='card' id='saveDlg' style='margin-top:10px;border-color:var(--gold)'><h2>ライブラリに保存</h2><div class='field'><label>棋譜名</label><input type='text' id='svTitle' value='"+escAttr(title)+"'></div>"+chipField("svSenkei","戦型",tags.senkei,SENKEI)+chipField("svKakoiB","▲先手の囲い",tags.kakoiB,KAKOI)+chipField("svKakoiW","△後手の囲い",tags.kakoiW,KAKOI)+"<div class='field'><label>メモ</label><textarea id='svMemo' rows='3'>"+esc(tags.memo||"")+"</textarea></div><button class='primary' style='width:100%' onclick='confirmSaveSession()'>保存する</button></div>");["svSenkei","svKakoiB","svKakoiW"].forEach(syncPreset);$("saveDlg").scrollIntoView({behavior:"smooth",block:"center"});}
+function openSaveDialog(){if(!Q.lastSession){toast("保存する成績がありません");return;}if($("saveDlg"))$("saveDlg").remove();const db=loadDb();const existing=G.libId?db.games.find(g=>g.id===G.libId):db.games.find(g=>g.hash===simpleHash(G.kifText));const tags=existing?.tags||{senkei:G.meta["戦型"]||"",kakoiB:"",kakoiW:"",memo:""};const title=existing?.title||G.title;$("scoreCard").insertAdjacentHTML("beforeend","<div class='card' id='saveDlg' style='margin-top:10px;border-color:var(--gold)'><h2>ライブラリに保存</h2><div class='field'><label>棋譜名</label><input type='text' id='svTitle' value='"+escAttr(title)+"'></div>"+chipField("svSenkei","戦型",tags.senkei,SENKEI)+chipField("svKakoiB","▲先手の囲い",tags.kakoiB,KAKOI)+chipField("svKakoiW","△後手の囲い",tags.kakoiW,KAKOI)+"<div class='field'><label>メモ</label><textarea id='svMemo' rows='3'>"+esc(tags.memo||"")+"</textarea></div><button class='primary' style='width:100%' onclick='confirmSaveSession()'>保存する</button></div>");["svSenkei","svKakoiB","svKakoiW"].forEach(syncPreset);showSaveFormV12();}
 function makeGameRecord(id){return {id:id||uid(),hash:simpleHash(G.kifText),title:G.title,meta:G.meta,kifText:G.kifText,sourceFormat:G.sourceFormat||"kif",tags:{senkei:G.meta["戦型"]||"",kakoiB:"",kakoiW:"",memo:""},sessions:[],createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),version:APP_VERSION};}
-function confirmSaveSession(){const db=loadDb();let game=G.libId?db.games.find(g=>g.id===G.libId):db.games.find(g=>g.hash===simpleHash(G.kifText));if(!game){game=makeGameRecord();db.games.unshift(game);G.libId=game.id;}game.title=($("svTitle").value||game.title).trim();game.tags={senkei:$("svSenkei").value.trim(),kakoiB:$("svKakoiB").value.trim(),kakoiW:$("svKakoiW").value.trim(),memo:$("svMemo").value.trim()};game.meta=G.meta;game.kifText=G.kifText;game.sourceFormat=G.sourceFormat||"kif";game.hash=simpleHash(G.kifText);game.sessions.push(Q.lastSession);game.updatedAt=new Date().toISOString();saveDb(db);$("saveDlg").remove();toast("ライブラリに保存しました（"+game.sessions.length+"回目）");}
+function confirmSaveSession(){const db=loadDb();let game=G.libId?db.games.find(g=>g.id===G.libId):db.games.find(g=>g.hash===simpleHash(G.kifText));if(!game){game=makeGameRecord();db.games.unshift(game);G.libId=game.id;}game.title=($("svTitle").value||game.title).trim();game.tags={senkei:$("svSenkei").value.trim(),kakoiB:$("svKakoiB").value.trim(),kakoiW:$("svKakoiW").value.trim(),memo:$("svMemo").value.trim()};game.meta=G.meta;game.kifText=G.kifText;game.sourceFormat=G.sourceFormat||"kif";game.hash=simpleHash(G.kifText);{const i=game.sessions.findIndex(x=>x.id===Q.lastSession.id);if(i<0)game.sessions.push(Q.lastSession);else game.sessions[i]=Q.lastSession;}game.updatedAt=new Date().toISOString();saveDb(db);$("saveDlg").remove();$("scoreCard").classList.remove("save-form-active");toast("ライブラリに保存しました（"+game.sessions.length+"回目）");}
 function saveCurrentGameOnly(){if(!G.moves.length){toast("棋譜を読み込んでください");return;}const db=loadDb();let game=G.libId?db.games.find(g=>g.id===G.libId):db.games.find(g=>g.hash===simpleHash(G.kifText));if(game){G.libId=game.id;toast("すでにライブラリにあります");return;}game=makeGameRecord();db.games.unshift(game);G.libId=game.id;saveDb(db);toast("棋譜をライブラリに保存しました");}
 function sideLabel(side){return {b:"▲先手",w:"△後手",both:"両方"}[side]||side||"-";}
 function answeredRange(session){
@@ -710,9 +823,9 @@ function renderPauseList(db){
     }).join("")+"</div>";
 }
 
-function saveProblemSessionToLibrary(){if(!Q.lastSession||Q.lastSession.type!=="problemset"){toast("保存する問題集成績がありません");return;}const db=loadDb();db.problemSets=db.problemSets||[];let ps=db.problemSets.find(x=>x.hash===G.problemSet?.hash)||db.problemSets.find(x=>x.id===G.problemSetId);if(!ps){ps={id:uid(),hash:G.problemSet?.hash,title:G.title,source:G.problemSet?.source||{},engine:G.problemSet?.engine||{},problemCount:G.problems.length,problemSetText:G.problemSetText,sessions:[],createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),version:APP_VERSION};db.problemSets.unshift(ps);G.problemSetId=ps.id;}ps.title=G.title;ps.hash=G.problemSet?.hash;ps.source=G.problemSet?.source||ps.source||{};ps.engine=G.problemSet?.engine||ps.engine||{};ps.problemCount=G.problems.length;ps.problemSetText=G.problemSetText;ps.sessions=ps.sessions||[];ps.sessions.push(Q.lastSession);ps.updatedAt=new Date().toISOString();saveDb(db);toast("問題集ライブラリに保存しました（"+ps.sessions.length+"回目）");}
+function saveProblemSessionToLibrary(){if(!Q.lastSession||Q.lastSession.type!=="problemset"){toast("保存する問題集成績がありません");return;}const db=loadDb();db.problemSets=db.problemSets||[];let ps=db.problemSets.find(x=>x.hash===G.problemSet?.hash)||db.problemSets.find(x=>x.id===G.problemSetId);if(!ps){ps={id:uid(),hash:G.problemSet?.hash,title:G.title,source:G.problemSet?.source||{},engine:G.problemSet?.engine||{},problemCount:G.problems.length,problemSetText:G.problemSetText,sessions:[],createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),version:APP_VERSION};db.problemSets.unshift(ps);G.problemSetId=ps.id;}ps.title=G.title;ps.hash=G.problemSet?.hash;ps.source=G.problemSet?.source||ps.source||{};ps.engine=G.problemSet?.engine||ps.engine||{};ps.problemCount=G.problems.length;ps.problemSetText=G.problemSetText;ps.sessions=ps.sessions||[];{const i=ps.sessions.findIndex(x=>x.id===Q.lastSession.id);if(i<0)ps.sessions.push(Q.lastSession);else ps.sessions[i]=Q.lastSession;}ps.updatedAt=new Date().toISOString();saveDb(db);toast("問題集ライブラリに保存しました（"+ps.sessions.length+"回目）");}
 function renderProblemSetLibrary(db,q){let sets=db.problemSets||[];if(q){sets=sets.filter(ps=>JSON.stringify([ps.title,ps.source,ps.engine]).toLowerCase().includes(q));}if(!sets.length)return "";return "<h3>局面問題集</h3>"+sets.map(ps=>{const sessions=(ps.sessions||[]).map((sess,i)=>{const sc=sess.score||calcScore(sess.records||[]);return "<div class='sess-row' style='display:block'><div><span class='sess-label'>"+(i+1)+"回目</span> <span class='sess-rate'>"+sc.rate+"%</span> <span class='sess-label'>得点 "+formatScoreValue(sc)+"/"+sc.graded+"</span></div><div class='lib-meta'>学習日："+fmtDate(sess.endedAt||sess.startedAt)+"　回答："+(sess.startPly||1)+"〜"+(sess.endPly||0)+"問目（"+((sess.records||[]).length)+"問）</div></div>";}).join("");const src=ps.source||{};const eng=ps.engine||{};return "<div class='lib-item'><h3>"+esc(ps.title||"局面問題集")+"</h3>"+"<div class='lib-meta'>問題数："+(ps.problemCount||0)+"問</div>"+(src.playerName?"<div class='lib-meta'>対象："+esc(src.playerName)+"</div>":"")+(src.eventName||src.event?"<div class='lib-meta'>棋戦："+esc(src.eventName||src.event)+"</div>":"")+(src.playedAt||src.date?"<div class='lib-meta'>対局日："+esc(src.playedAt||src.date)+"</div>":"")+(eng.name?"<div class='lib-meta'>解析："+esc(eng.name)+"</div>":"")+(sessions?"<div class='sess-list'>"+sessions+"</div>":"<div class='note'>学習記録はまだありません。</div>")+"<div class='lib-buttons'><button class='primary' onclick='openProblemSetFromLib(\""+ps.id+"\")'>問題を解く</button><button class='danger' onclick='deleteProblemSet(\""+ps.id+"\")'>削除</button></div></div>";}).join("");}
-function openProblemSetFromLib(id){const db=loadDb();const ps=(db.problemSets||[]).find(x=>x.id===id);if(!ps)return;switchTab("study");loadProblemSetRaw(ps.problemSetText,{problemSetId:ps.id,cur:0});toast("問題集を読み込みました");}
+function openProblemSetFromLib(id){studyModeV12="quiz";const db=loadDb();const ps=(db.problemSets||[]).find(x=>x.id===id);if(!ps)return;switchTab("study");loadProblemSetRaw(ps.problemSetText,{problemSetId:ps.id,cur:0});toast("問題集を読み込みました");}
 function deleteProblemSet(id){if(!confirm("この問題集と学習記録を削除しますか？"))return;const db=loadDb();db.problemSets=(db.problemSets||[]).filter(ps=>ps.id!==id);saveDb(db);renderLibrary();toast("問題集を削除しました");}
 function renderLibrary(){
   const db=loadDb();
@@ -751,7 +864,7 @@ function renderLibrary(){
 }
 function loadGameSource(g,opts={}){const fmt=g.sourceFormat||"kif";if(fmt==="usi")return loadUsiText(g.kifText,opts);if(fmt==="csa")return loadCsaText(g.kifText,opts);return loadKif(g.kifText,opts);}
 function openGameFromLib(id){const db=loadDb();const g=db.games.find(x=>x.id===id);if(!g)return;switchTab("study");loadGameSource(g,{libId:g.id,side:"b"});toast("ライブラリから読み込みました");}
-function reviewGameFromLib(id){const db=loadDb();const g=db.games.find(x=>x.id===id);if(!g)return;const last=(g.sessions||[]).slice(-1)[0];if(!last){toast("復習対象を作るには、先に一度成績を記録してください");return;}const targets=last.records.filter(r=>r.judgement!=="match"||r.tags.includes("あとで復習")||r.tags.includes("絶対に覚えたい")||r.tags.includes("難しい手")).map(r=>r.ply);if(!targets.length){toast("直近成績に復習対象がありません");return;}switchTab("study");loadGameSource(g,{libId:g.id,side:"both",cur:last.startPly||0,reviewPlys:targets,reviewLabel:"直近成績の復習対象"});toast("復習対象"+targets.length+"問を読み込みました");}
+function reviewGameFromLib(id){studyModeV12="quiz";const db=loadDb();const g=db.games.find(x=>x.id===id);if(!g)return;const last=(g.sessions||[]).slice(-1)[0];if(!last){toast("復習対象を作るには、先に一度成績を記録してください");return;}const targets=last.records.filter(r=>r.judgement!=="match"||r.tags.includes("あとで復習")||r.tags.includes("絶対に覚えたい")||r.tags.includes("難しい手")).map(r=>r.ply);if(!targets.length){toast("直近成績に復習対象がありません");return;}switchTab("study");loadGameSource(g,{libId:g.id,side:"both",cur:last.startPly||0,reviewPlys:targets,reviewLabel:"直近成績の復習対象"});toast("復習対象"+targets.length+"問を読み込みました");}
 function deleteGame(id){if(!confirm("この棋譜と学習記録を削除しますか？"))return;const db=loadDb();db.games=(db.games||[]).filter(g=>g.id!==id);saveDb(db);renderLibrary();toast("削除しました");}
 function exportDb(){const data=JSON.stringify(loadDb(),null,2);const blob=new Blob([data],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="shogi-kifu-trainer-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(a.href);}
 function sessionKey(sess){return sess.id||[sess.startedAt,sess.endedAt,sess.side,sess.startPly,sess.endPly,(sess.records||[]).length].join("|");}
@@ -1109,12 +1222,91 @@ function startCurrentReviewListQuiz(){
   const ps=built.problemSet;
   if(!ps.problems.length){toast("出題できる復習対象がありません。元の棋譜・問題集データが残っているか確認してください");return;}
   const text=JSON.stringify(ps,null,2);
-  switchTab("study");
+  studyModeV12="quiz";switchTab("study");
   if(loadProblemSetRaw(text,{cur:0})){
     startProblemQuiz(0);
     toast("復習リストから"+ps.problems.length+"問を出題します"+(built.skipped?"（"+built.skipped+"件は読み込み不可）":""));
   }
 }
+
+/* ===== v12: 表示と操作状態（棋譜・保存データ形式はv11互換） ===== */
+let studyModeV12="quiz",currentTabV12="study",pausedOnScreenV12=null,cancelSnapshotV12=null;
+let fitFrameV12=0;
+function hasBoardV12(){return !!G.positions.length;}
+function openDialogV12(id){const d=$(id);if(!d.open){d.showModal();} }
+function closeDialogV12(id){const d=$(id);if(d?.open)d.close();}
+function openMenuV12(){if(Q.active)return;updateWorkspaceV12();openDialogV12("menuDialog");}
+function chooseModeV12(mode){if(Q.active)return;studyModeV12=mode;switchTab("study");}
+function returnToBoardV12(){if(!hasBoardV12())return;$("loadCard").classList.add("hidden");updateWorkspaceV12();}
+function afterLoadV12(){pausedOnScreenV12=null;cancelSnapshotV12=null;Q.lastSession=null;clearDetailsV12();closeScoreV12();updateWorkspaceV12();}
+function scoreAvailableV12(){return !!Q.lastSession&&!$("scoreCard").classList.contains("hidden");}
+function openScoreV12(){if(!scoreAvailableV12()||Q.active||studyModeV12==="browse")return;$("scoreToggle").setAttribute("aria-expanded","true");openDialogV12("scoreDialog");}
+function closeScoreV12(){closeDialogV12("scoreDialog");$("scoreToggle").setAttribute("aria-expanded","false");}
+function showSaveFormV12(){const el=$("saveDlg");if(!el)return;$("scoreCard").classList.add("save-form-active");const b=document.createElement("button");b.className="ghost";b.textContent="成績に戻る";b.style.width="100%";b.style.marginBottom="8px";b.onclick=()=>{el.remove();$("scoreCard").classList.remove("save-form-active");$("scoreBody").scrollTop=0;};el.prepend(b);$("scoreBody").scrollTop=0;}
+function resetScoreFormV12(){ $("scoreCard").classList.remove("save-form-active");$("saveDlg")?.remove(); }
+function afterFinishV12(){pausedOnScreenV12=null;cancelSnapshotV12=null;clearDetailsV12();resetScoreFormV12();closeScoreV12();updateWorkspaceV12();}
+function afterRestartV12(){clearDetailsV12();resetScoreFormV12();closeScoreV12();updateWorkspaceV12();}
+function updateWorkspaceV12(){
+ const has=hasBoardV12(), active=!!Q.active, browse=studyModeV12==="browse";
+ const workspace=currentTabV12==="study"&&has&&$("loadCard").classList.contains("hidden");
+ document.body.classList.toggle("workspace",workspace);
+ document.body.classList.toggle("browse-on",browse);
+ document.body.classList.toggle("problem-workspace",G.mode==="problem");
+ document.body.classList.toggle("quiz-on",active);
+ $("menuBtn").disabled=active;
+ $("modeLabel").textContent=active?"出題中":browse?"閲覧（速読）":G.mode==="problem"?"局面問題集":"クイズ準備";
+ $("workTitle").textContent=has?G.title:"";
+ $("workTitle").title=has?G.title:"";
+ $("loadModeLabel").textContent=browse?"棋譜閲覧モード（速読）":"棋譜並べクイズモード";
+ $("backToBoard").classList.toggle("hidden",!has);
+ $("menuInfo").classList.toggle("hidden",!has);
+ $("bottomSaveCard").classList.toggle("hidden",!has||G.mode!=="kifu");
+ $("scoreToggle").classList.toggle("hidden",active||browse||!scoreAvailableV12());
+ $("resumeToggle").classList.toggle("hidden",active||browse||!pausedOnScreenV12);
+ $("quickQuiz").classList.toggle("hidden",active||browse||G.mode!=="kifu");
+ $("problemSetup").classList.toggle("hidden",active||browse||G.mode!=="problem");
+ if(!active)$("quizPanel").classList.add("hidden");
+ if(workspace){if($("view-study").scrollTop)$("view-study").scrollTop=0;scheduleFitV12();}
+}
+function scheduleFitV12(){if(fitFrameV12)return;fitFrameV12=requestAnimationFrame(()=>{fitFrameV12=0;fitBoardV12();});}
+function fitBoardV12(){const stage=$("boardStage");if(!document.body.classList.contains("workspace")||!stage.clientHeight)return;const width=Math.floor(Math.min(stage.clientWidth-27,stage.clientHeight-64,650));const size=Math.max(60,width);const wrap=stage.querySelector(".board-wrap");wrap.style.setProperty("--fit-board",size+"px");wrap.style.setProperty("--fit-font",Math.max(9,Math.min(38,Math.floor(size/13.3)))+"px");wrap.style.setProperty("--fit-hand-font",Math.max(7,Math.min(15,Math.floor(size/25)))+"px");wrap.style.setProperty("--fit-hand-label",Math.max(7,Math.min(12,Math.floor(size/29)))+"px");wrap.style.setProperty("--fit-hand-count",Math.max(6,Math.min(10,Math.floor(size/34)))+"px");}
+function clearDetailsV12(){closeDialogV12("detailDialog");$("quizDetailsContent").replaceChildren();}
+function compactRecordV12(){
+ const panel=$("quizPanel"), host=$("quizDetailsContent");
+ // Keep the actual answer and judgement on the main screen. Move the actual input elements, not copies.
+ [...panel.querySelectorAll(":scope > .note, :scope > .field, :scope > .chips")].forEach(el=>{
+   if(el.textContent.trim().startsWith("評価値：")){const summary=document.createElement("div");summary.className="v12-eval-preview";summary.textContent=el.textContent;el.before(summary);}
+   host.appendChild(el);
+ });
+ panel.querySelector(":scope > .quit-btn")?.remove();
+ const actions=document.createElement("div");actions.className="v12-record-actions";
+ actions.innerHTML='<button id="detailToggle" class="ghost" onclick="openDetailsV12()">タグ・メモ・詳細</button><button class="ghost" onclick="pauseQuiz()">一時停止</button><button class="ghost" onclick="cancelQuizV12()">キャンセル</button>';
+ panel.appendChild(actions);updateDetailsLabelV12();
+}
+function openDetailsV12(){if(!Q.active||Q.phase!=="record")return;openDialogV12("detailDialog");}
+function updateDetailsLabelV12(){const b=$("detailToggle");if(!b)return;const n=$("quizDetailsContent").querySelectorAll(".chip.on").length;b.textContent="タグ・メモ・詳細"+(n?"（"+n+"）":"");}
+function closeDetailsV12(){closeDialogV12("detailDialog");updateDetailsLabelV12();}
+function beginQuizV12(){cancelSnapshotV12={cur:G.cur,lastSession:scoreAvailableV12()?Q.lastSession:null,paused:pausedOnScreenV12,flipped:G.flipped};pausedOnScreenV12=null;clearDetailsV12();closeScoreV12();}
+function beginResumeV12(pause){cancelSnapshotV12={cur:pause.cur||0,lastSession:null,paused:pause.id,flipped:!!pause.flipped};pausedOnScreenV12=null;}
+function cancelQuizV12(){
+ if(!Q.active)return;
+ const hasWork=(Q.records||[]).length>0||Q.phase==="record";
+ if(hasWork&&!confirm(Q.pauseId?"再開後の変更を破棄しますか？以前の一時停止データは残ります。":"今回の回答を保存せずに取り消しますか？"))return;
+ const snap=cancelSnapshotV12||{cur:Q.startPly||0,lastSession:null,paused:Q.pauseId||null,flipped:G.flipped};
+ stopTimer();Q.active=false;Q.phase="";Q.lastSession=snap.lastSession;pausedOnScreenV12=snap.paused;cancelSnapshotV12=null;
+ G.cur=Math.max(0,Math.min(LAST,snap.cur));G.flipped=snap.flipped;
+ if(G.mode==="problem")resetProblemPosition(G.cur);
+ clearDetailsV12();$("quizPanel").classList.add("hidden");resetScoreFormV12();
+ if(snap.lastSession){renderScore(snap.lastSession);$("scoreCard").classList.remove("hidden");}else $("scoreCard").classList.add("hidden");
+ closeScoreV12();renderBoard();renderControls();toast("開始前の局面に戻りました");
+}
+function guessPauseFormatV12(text){const t=String(text||"").trim();if(/^(?:position\s+|startpos\b|sfen\s+|[1-9][a-i][1-9][a-i])/.test(t))return "usi";if(/^[+-]\d{4}[A-Z]{2}/m.test(t))return "csa";return "kif";}
+$("scoreDialog").addEventListener("close",()=>$("scoreToggle").setAttribute("aria-expanded","false"));
+$("detailDialog").addEventListener("close",updateDetailsLabelV12);
+if(typeof ResizeObserver!=="undefined"){new ResizeObserver(scheduleFitV12).observe($("boardStage"));}
+window.addEventListener("resize",scheduleFitV12);window.visualViewport?.addEventListener("resize",scheduleFitV12);
+updateWorkspaceV12();
+
 window.addEventListener("load",()=>{try{localStorage.setItem("__test","1");localStorage.removeItem("__test");}catch(e){toast("この環境では保存が使えない可能性があります");}});
 </script>
 </body>
